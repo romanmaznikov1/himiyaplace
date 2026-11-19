@@ -22,7 +22,7 @@ const CONTENT_DIR = join(ROOT, "content/blog");
 const OUT_DIR = join(ROOT, "blog");
 const OG_DIR = join(ROOT, "images/blog");
 const DEFAULT_OG = "/images/og-cover.jpg";
-const TELEGRAM = "https://t.me/himiyaadmin";
+const TELEGRAM = "https://t.me/himiyaadmin?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%B7%D0%B0%D0%BD%D1%8F%D1%82%D0%B8%D0%B5!";
 const PHONE = { href: "tel:+79624333574", label: "+7 962 433 35 74" };
 
 // Записаться можно двумя способами — кнопки всегда идут парой (на главной та же разметка)
