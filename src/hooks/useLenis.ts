@@ -51,6 +51,7 @@ export function useLenis() {
 /**
  * Старые якоря himiyaplace.ru → секции нового сайта (ссылки из поиска, мессенджеров, закладок).
  * #trial вёл на блок «Пробное занятие» — теперь это полоса пробного в «Ценах».
+ * #schedule — ещё и настоящий id доски расписания: алиас срабатывает, только пока её нет на странице.
  */
 export const HASH_ALIASES: Record<string, string> = {
   contacts: "contact",
@@ -70,7 +71,8 @@ export function resolveHash(hash: string): string | null {
     /* битый % — берём как есть */
   }
   if (!raw) return null;
-  const id = HASH_ALIASES[raw] ?? raw;
+  // настоящий элемент важнее алиаса: иначе #schedule вёл в начало «Локации», а не к расписанию
+  const id = document.getElementById(raw) ? raw : (HASH_ALIASES[raw] ?? raw);
   return document.getElementById(id) ? id : null;
 }
 
@@ -100,6 +102,9 @@ export function scrollToId(id: string, { immediate = false, hash = true }: Scrol
   }
   const instant = immediate || prefersReducedMotion();
   if (window.__lenis) {
+    // Lenis узнаёт новую высоту документа с задержкой (ResizeObserver + debounce) и обрезает цель по старой:
+    // сразу после монтирования секций прокрутка к нижним останавливалась, не доехав ~2 экрана
+    window.__lenis.resize();
     window.__lenis.scrollTo(el, instant ? { immediate: true, force: true } : { duration: 1.4 });
   } else {
     el.scrollIntoView({ behavior: instant ? "instant" : "smooth", block: "start" });
@@ -112,6 +117,24 @@ export function scrollToId(id: string, { immediate = false, hash = true }: Scrol
       /* sandbox / file:// — адрес не трогаем */
     }
   }
+}
+
+/**
+ * Фокус в секцию после перехода с клавиатуры: следующий Tab продолжит уже оттуда.
+ * Рамку на весь экран гасит [data-nav-target] (стиль задают Nav и Footer).
+ * Заглушку ещё не смонтированной секции не трогаем: React заменит её настоящей секцией,
+ * и фокус упал бы на body — ждём монтирования, как scrollToId.
+ */
+export function focusSection(id: string) {
+  const apply = () => {
+    const el = document.getElementById(id);
+    if (!el || el.hasAttribute("data-pending")) return;
+    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+    el.setAttribute("data-nav-target", "");
+    el.focus({ preventScroll: true });
+  };
+  if (document.getElementById(id)?.hasAttribute("data-pending")) whenAllMounted(() => requestAnimationFrame(apply));
+  else apply();
 }
 
 /** Мгновенно поставить страницу на y (с Lenis — синхронно с его состоянием). */

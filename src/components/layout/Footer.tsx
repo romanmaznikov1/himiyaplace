@@ -13,9 +13,9 @@ import { Spray } from "@/components/ui/spray";
 import { StickerButton, TelegramIcon } from "@/components/ui/sticker-button";
 import { TornEdge } from "@/components/ui/torn-edge";
 import { useMedia } from "@/hooks/useMedia";
-import { CONTACTS, DIRECTIONS, MEDIA, NAV, TRIAL } from "@/lib/content";
+import { BLOG, CONTACTS, DIRECTIONS, MEDIA, NAV, TRIAL } from "@/lib/content";
+import { jumpTo } from "@/lib/jump";
 import { cn, mulberry32, rub } from "@/lib/utils";
-import { jumpTo } from "@/sections/contact/jump";
 
 /** CSS-вращение колец (анимация на композиторе, а не JS-кадры motion) + без рамки фокуса на секции-цели якоря. */
 const FOOTER_CSS = `
@@ -74,17 +74,22 @@ export default function Footer() {
                   {CONTACTS.city}, {CONTACTS.address}
                 </p>
               </div>
-              <p className="label flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.7rem] text-mute sm:text-[0.72rem] md:pb-1.5">
-                {DIRECTIONS.map((d, i) => (
-                  <span key={d.id} className="flex items-center gap-2.5">
-                    {i > 0 && (
-                      <span aria-hidden className="text-toxic">
+              {/* «✕» стоит перед каждым направлением, а строка сдвинута влево на его ширину и обрезана:
+                  крестик в начале строки (и первый, и после переноса на узком экране) прячется за край */}
+              <p className="label overflow-hidden text-[0.7rem] text-mute sm:text-[0.72rem] md:pb-1.5">
+                <span className="-ml-[2.4em] flex flex-wrap items-center gap-y-1">
+                  {DIRECTIONS.map((d) => (
+                    <span key={d.id} className="flex items-center">
+                      <span
+                        aria-hidden
+                        className="w-[2.4em] shrink-0 text-center text-toxic"
+                      >
                         ✕
                       </span>
-                    )}
-                    <span className="text-paper/80">{d.title}</span>
-                  </span>
-                ))}
+                      <span className="text-paper/80">{d.title}</span>
+                    </span>
+                  ))}
+                </span>
               </p>
             </div>
           </div>
@@ -113,6 +118,22 @@ export default function Footer() {
                   </a>
                 </li>
               ))}
+              {/* блог — отдельные страницы /blog/: обычный переход, без прокрутки к якорю */}
+              <li>
+                <a
+                  href={BLOG.url}
+                  data-cursor="hover"
+                  className="group/nav display inline-flex min-h-11 items-center py-1.5 text-[28px] leading-[1.15] text-paper transition-colors hover:text-toxic focus-visible:text-toxic md:text-[32px]"
+                >
+                  <span
+                    aria-hidden
+                    className="inline-block w-0 overflow-hidden text-toxic transition-[width] duration-300 ease-out-expo group-hover/nav:w-[0.7em] group-focus-visible/nav:w-[0.7em]"
+                  >
+                    »
+                  </span>
+                  {BLOG.label}
+                </a>
+              </li>
             </ul>
           </nav>
 
@@ -162,9 +183,50 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-5 border-t border-line pt-6 md:flex-row md:items-center md:justify-between">
+        {/* блог: четыре статьи для новичка (те же, что в статической разметке страницы) и ссылка на все */}
+        <nav aria-label="Статьи блога" className="mt-12 md:mt-14">
+          <div className="flex items-center justify-between gap-6">
+            {/* на узком телефоне уточнение не помещается в строку рядом со ссылкой — остаётся одно слово */}
+            <p className="label text-mute">
+              {BLOG.label}
+              <span className="max-[439px]:hidden">
+                {" "}
+                · <span className="text-paper">перед первым занятием</span>
+              </span>
+            </p>
+            <a
+              href={BLOG.url}
+              data-cursor="hover"
+              className="label inline-flex min-h-11 shrink-0 items-center gap-2 text-toxic transition-colors hover:text-paper focus-visible:text-paper"
+            >
+              Все статьи
+              <Chevrons count={3} bpm={95} size="0.7rem" />
+            </a>
+          </div>
+          <ol className="grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:grid-cols-4">
+            {BLOG.posts.map((post, i) => (
+              <li key={post.url} className="border-t border-line">
+                <a
+                  href={post.url}
+                  data-cursor="hover"
+                  className="group/post flex h-full gap-3 py-3.5 text-[15px] leading-snug text-paper/80 transition-colors hover:text-toxic focus-visible:text-toxic lg:py-4"
+                >
+                  <span
+                    aria-hidden
+                    className="label pt-[0.28em] tabular-nums text-toxic"
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {post.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <div className="mt-10 flex flex-col gap-5 border-t border-line pt-6 md:mt-14 md:flex-row md:items-center md:justify-between">
           <p className="text-[13px] text-mute">
-            © 2026 Химия — школа танцев, Ставрополь
+            © {new Date().getFullYear()} Химия — школа танцев, Ставрополь
           </p>
           <div aria-hidden className="flex items-center gap-5 text-paper/35">
             <Barcode className="h-7 w-28" />

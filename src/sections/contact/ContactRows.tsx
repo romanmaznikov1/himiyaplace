@@ -8,9 +8,8 @@ import {
   TelegramIcon,
 } from "@/components/ui/sticker-button";
 import { CONTACTS } from "@/lib/content";
+import { jumpTo } from "@/lib/jump";
 import { cn } from "@/lib/utils";
-
-import { jumpTo } from "./jump";
 
 type Row = {
   id: "telegram" | "phone" | "address";

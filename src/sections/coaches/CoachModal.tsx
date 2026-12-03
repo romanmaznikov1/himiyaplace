@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/
 import { Chevrons } from "@/components/ui/chevrons";
 import { StickerButton, TelegramIcon } from "@/components/ui/sticker-button";
 import { TornEdge, tornClipPath } from "@/components/ui/torn-edge";
+import { lockScroll } from "@/components/layout/nav/scroll-lock";
 import { useMedia } from "@/hooks/useMedia";
 import { COACHES, CONTACTS, TRIAL, type Coach } from "@/lib/content";
 import { cn, rub } from "@/lib/utils";
@@ -91,21 +92,17 @@ function Sheet({
   // раньше эффекта с фокусом: при размонтировании страница должна стать видимой до возврата фокуса на карточку
   useHidePageBehind(present && entered);
 
-  // блокировка скролла страницы + фокус на «Закрыть»; при закрытии фокус возвращается на карточку
+  // блокировка скролла страницы + фокус в диалог; при закрытии фокус возвращается на карточку
   useEffect(() => {
-    const html = document.documentElement;
-    const prevOverflow = html.style.overflow;
-    const prevPad = html.style.paddingRight;
-    const sbw = window.innerWidth - html.clientWidth;
-    html.style.overflow = "hidden";
-    if (sbw > 0) html.style.paddingRight = `${sbw}px`;
-    window.__lenis?.stop();
+    const unlock = lockScroll({ gutter: true });
     const opener = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus({ preventScroll: true });
+    // открыли с клавиатуры — фокус сразу на «Закрыть», рамка там к месту. Мышь, тач и ссылка ?coach= —
+    // на сам диалог: программный фокус без жеста браузер рисует как :focus-visible, и на кнопке
+    // оставался токсичный прямоугольник. Tab всё равно начнёт с «Закрыть»
+    const keyboard = !!opener && opener !== document.body && opener.matches(":focus-visible");
+    (keyboard ? closeRef.current : root.current)?.focus({ preventScroll: true });
     return () => {
-      html.style.overflow = prevOverflow;
-      html.style.paddingRight = prevPad;
-      window.__lenis?.start();
+      unlock();
       const card = document.querySelector<HTMLElement>(`[data-coach="${currentId.current}"] button`);
       (card ?? opener)?.focus({ preventScroll: true });
     };
@@ -135,11 +132,13 @@ function Sheet({
       if (els.length === 0) return;
       const first = els[0];
       const last = els[els.length - 1];
-      const inside = root.current.contains(document.activeElement);
-      if (!inside || (e.shiftKey && document.activeElement === first)) {
+      const active = document.activeElement;
+      const inside = root.current.contains(active);
+      // фокус может стоять и на самом диалоге (открыли мышью/тачем): Shift+Tab оттуда — тоже на последний
+      if (!inside || (e.shiftKey && (active === first || active === root.current))) {
         e.preventDefault();
         (e.shiftKey ? last : first).focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
+      } else if (!e.shiftKey && active === last) {
         e.preventDefault();
         first.focus();
       }
@@ -162,7 +161,8 @@ function Sheet({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-[95]"
+      tabIndex={-1}
+      className="fixed inset-0 z-[95] outline-none"
       initial={{ opacity: 1 }}
       exit={{ opacity: 1, transition: { duration: 0.45 } }}
     >
@@ -254,6 +254,7 @@ function Body({
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [first, ...rest] = coach.name.split(" ");
   const surname = rest.join(" ");
   const roles = coach.role.split(" · ");
@@ -263,8 +264,18 @@ function Body({
   const play = () => {
     const v = video.current;
     if (!v) return;
+    setFailed(false);
     v.play().catch(() => {});
     v.focus({ preventScroll: true });
+  };
+
+  // сеть оборвалась или ролик не декодируется: вместо чёрного кадра с перечёркнутым ▶ возвращаем постер
+  // и кнопку. load() сбрасывает плеер, а с preload="none" ничего не качает до следующего нажатия.
+  // Постер после сбоя кладём отдельной картинкой: Safari свой poster после load() уже не показывает
+  const fail = () => {
+    setPlaying(false);
+    setFailed(true);
+    video.current?.load();
   };
 
   const whip = (d: number) =>
@@ -339,7 +350,11 @@ function Body({
               className="h-full w-full bg-ink object-cover"
               aria-label={`Интервью: ${coach.name}`}
               onPlay={() => setPlaying(true)}
+              onError={fail}
             />
+            {failed && (
+              <img src={coach.videoPoster} alt="" aria-hidden draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+            )}
           </div>
 
           <AnimatePresence>
@@ -348,7 +363,7 @@ function Body({
                 type="button"
                 onClick={play}
                 data-cursor="hover"
-                aria-label={`Смотреть интервью: ${coach.name}`}
+                aria-label={`${failed ? "Видео не загрузилось, попробовать ещё раз" : "Смотреть интервью"}: ${coach.name}`}
                 className="group/play absolute inset-0 grid place-items-center"
                 exit={{ opacity: 0, transition: { duration: 0.2 } }}
               >
@@ -360,7 +375,7 @@ function Body({
                   >
                     <PlayGlyph className="size-4 translate-x-[1px]" />
                   </span>
-                  <span className="label text-[0.78rem]">Смотреть интервью</span>
+                  <span className="label text-[0.78rem]">{failed ? "Не вышло · ещё раз" : "Смотреть интервью"}</span>
                 </span>
               </motion.button>
             )}

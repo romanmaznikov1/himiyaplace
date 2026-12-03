@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 
+import { isAllMounted } from "@/lib/mount";
+
 /**
  * Активная секция — та, что пересекает тонкую полосу посередине экрана.
  * Секции монтируются лениво (и пересоздаются при HMR), поэтому элементы ищем заново
- * при каждом изменении DOM — с троттлингом через rAF.
+ * при каждом изменении DOM — с троттлингом через rAF. Когда все секции на месте и привязаны,
+ * наблюдатель за DOM отключается: иначе он срабатывал бы на каждую правку страницы до конца сессии.
  */
 export function useActiveSection(ids: readonly string[]) {
   const [active, setActive] = useState<string | null>(null);
@@ -45,6 +48,7 @@ export function useActiveSection(ids: readonly string[]) {
       raf = requestAnimationFrame(() => {
         raf = 0;
         attach();
+        if (!import.meta.env.DEV && isAllMounted() && bound.size === ids.length) mo.disconnect();
       });
     });
     mo.observe(document.body, { childList: true, subtree: true });

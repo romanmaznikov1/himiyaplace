@@ -1,4 +1,4 @@
-import { scrollToId } from "@/hooks/useLenis";
+import { focusSection, scrollToId } from "@/hooks/useLenis";
 
 /**
  * Программный переход к секции (бар, меню, CTA в hero).
@@ -16,16 +16,11 @@ export function isNavHeld() {
 }
 
 export function navigateTo(id: string, { keyboard = false }: { keyboard?: boolean } = {}) {
-  const target = document.getElementById(id);
-  if (!target) return;
+  if (!document.getElementById(id)) return;
   holdUntil = performance.now() + HOLD_MS;
   window.dispatchEvent(new Event(NAV_HOLD_EVENT));
   scrollToId(id);
 
   // фокус в секцию — следующий Tab продолжит уже оттуда; обводку на весь экран гасит Nav ([data-nav-target])
-  if (keyboard) {
-    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
-    target.setAttribute("data-nav-target", "");
-    target.focus({ preventScroll: true });
-  }
+  if (keyboard) focusSection(id);
 }

@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { motionValue, useMotionValueEvent, useScroll, type MotionValue } from "motion/react";
 
+import { prefersReducedMotion } from "@/lib/motion";
 import { clamp } from "@/lib/utils";
 
 /**
@@ -93,8 +94,9 @@ export function useStackGeometry(count: number) {
   const scrollToItem = useCallback((i: number) => {
     const y = geo.current.tops[i];
     if (y === undefined) return;
-    if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1.3 });
-    else window.scrollTo({ top: y, behavior: "smooth" });
+    const instant = prefersReducedMotion();
+    if (window.__lenis) window.__lenis.scrollTo(y, instant ? { immediate: true, force: true } : { duration: 1.3 });
+    else window.scrollTo({ top: y, behavior: instant ? "instant" : "smooth" });
   }, []);
 
   return { wrapRef, itemRefs, enter, cover, stickyTop, scrollToItem } as {

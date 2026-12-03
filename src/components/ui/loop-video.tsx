@@ -115,15 +115,21 @@ export function LoopVideo({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [near, paused, reduce, playbackRate]);
 
-  // автозапуск запрещён и картинки нет: касание — жест пользователя, из него play() разрешён
+  // автозапуск запрещён и картинки нет: касание — жест пользователя, из него play() разрешён.
+  // Слушаем, пока видео на самом деле не заиграет: первый жест мог прийтись на момент, когда оно
+  // за экраном или на паузе (sync тогда ничего не запускает), и одноразовый слушатель сгорал впустую
   useEffect(() => {
     if (!blocked || fallback) return;
+    const el = ref.current;
     const retry = () => sync();
-    document.addEventListener("touchend", retry, { once: true, passive: true });
-    document.addEventListener("click", retry, { once: true });
+    const started = () => setBlocked(false);
+    document.addEventListener("touchend", retry, { passive: true });
+    document.addEventListener("click", retry);
+    el?.addEventListener("playing", started);
     return () => {
       document.removeEventListener("touchend", retry);
       document.removeEventListener("click", retry);
+      el?.removeEventListener("playing", started);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocked, fallback]);

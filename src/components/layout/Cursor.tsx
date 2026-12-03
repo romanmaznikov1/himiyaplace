@@ -133,6 +133,9 @@ function CustomCursor() {
     document.addEventListener("pointerover", onOver, { passive: true });
     document.addEventListener("pointerdown", onDown, { passive: true });
     document.addEventListener("pointerup", onUp, { passive: true });
+    // перетаскивание картинки/ссылки/выделения: браузер забирает жест, и pointerup уже не приходит
+    document.addEventListener("pointercancel", onUp, { passive: true });
+    document.addEventListener("dragend", onUp, { passive: true });
     document.addEventListener("mouseout", onLeave);
     window.addEventListener("blur", hide);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -143,6 +146,8 @@ function CustomCursor() {
       document.removeEventListener("pointerover", onOver);
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("pointerup", onUp);
+      document.removeEventListener("pointercancel", onUp);
+      document.removeEventListener("dragend", onUp);
       document.removeEventListener("mouseout", onLeave);
       window.removeEventListener("blur", hide);
       window.removeEventListener("scroll", onScroll);

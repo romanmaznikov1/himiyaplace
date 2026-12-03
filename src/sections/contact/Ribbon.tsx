@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useReducedMotion } from "motion/react";
 
+import { useMedia } from "@/hooks/useMedia";
 import { useScrollVelocity } from "@/hooks/useScrollVelocity";
 import { cn } from "@/lib/utils";
-
-import { useMedia } from "./useMedia";
 
 /**
  * Изогнутая лента внизу секции: толстая чернильная полоса с toxic-кантом и тенью-смещением,

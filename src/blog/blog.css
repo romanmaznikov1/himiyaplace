@@ -1,0 +1,1445 @@
+/*
+ * Стили блога: /blog/ и страницы статей (шаблоны — src/blog/templates.ts).
+ * Страницы статические и без Tailwind, поэтому палитра, шрифты и приёмы повторены здесь вручную —
+ * это копия токенов @theme из src/index.css и языка из DESIGN.md. Поменяли токены там — поправьте и тут.
+ * Переменные --bl-torn-* и --bl-edge-* (рваные края из общего набора) дописывает сборка: src/blog/ui.ts.
+ */
+
+/* ---------- Шрифты: те же файлы public/fonts, что у главной ---------- */
+@font-face {
+  font-family: "Sofia Sans Extra Condensed Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/sofia-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Sofia Sans Extra Condensed Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/sofia-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Tight Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/inter-tight-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Inter Tight Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/inter-tight-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Tight Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/inter-tight-rub.woff2") format("woff2");
+  unicode-range: U+20BD;
+}
+
+/* ---------- Токены ---------- */
+:root {
+  --ink: #03060d;
+  --ink-800: #0a1222;
+  --ink-700: #111c33;
+  --ink-600: #1a2846;
+  --line: rgb(150 190 255 / 0.14);
+  --toxic: #1ff2ff;
+  --ice: #d6f6ff;
+  --cobalt: #0a57ff;
+  --cobalt-deep: #0038c8;
+  --paper: #eaf4ff;
+  --mute: #8ea3c4;
+  /* Inter Tight вторым: у гротеска нет знака рубля, и «650 ₽» в заголовке берёт его оттуда, а не из системного шрифта */
+  --display: "Sofia Sans Extra Condensed Variable", "Inter Tight Variable", "Oswald", "Arial Narrow", sans-serif;
+  --sans: "Inter Tight Variable", "Inter", system-ui, -apple-system, sans-serif;
+  --snap: cubic-bezier(0.2, 0.9, 0.1, 1);
+  /* поля страницы: как px-5 md:px-10 xl:px-16 на главной */
+  --pad: 1.25rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --pad: 2.5rem;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --pad: 4rem;
+  }
+}
+
+/* ---------- Основа ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--ink);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+@supports not (overflow: clip) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+blockquote {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+a {
+  color: inherit;
+}
+::selection {
+  background: var(--toxic);
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 2px solid var(--toxic);
+  outline-offset: 3px;
+}
+
+.bl-wrap {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-left: max(var(--pad), env(safe-area-inset-left));
+  padding-right: max(var(--pad), env(safe-area-inset-right));
+}
+/* мелкие служебные подписи — .label главной */
+.bl-label,
+.bl-nav a,
+.bl-crumbs,
+.bl-all,
+.bl-chips a,
+.bl-card-top,
+.bl-card-more {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+/* заголовки — .display главной */
+.bl-title,
+.bl-h2,
+.bl-hub-title,
+.bl-group-num,
+.bl-card-title,
+.bl-cta-kicker,
+.bl-author-name,
+.bl-week-name,
+.bl-footer-studio,
+.bl-footer-links a,
+.bl-footer-big,
+.bl-tape-run > span,
+.bl-prose h2,
+.bl-quote p {
+  font-family: var(--display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+/* текст только для скринридеров */
+.bl-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.bl-skip {
+  position: absolute;
+  left: 0.75rem;
+  top: -5rem;
+  z-index: 20;
+  padding: 0.7rem 1rem;
+  background: var(--toxic);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.bl-skip:focus {
+  top: 0.75rem;
+}
+
+/* шевроны »»» с бегущей подсветкой (Chevrons главной) */
+.bl-chev {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 0.9rem;
+  color: var(--toxic);
+}
+.bl-chev svg {
+  width: auto;
+  height: 100%;
+  margin-left: -0.12em;
+  fill: currentColor;
+  animation: bl-chev 1.5s steps(1, end) infinite;
+}
+.bl-chev svg:first-child {
+  margin-left: 0;
+}
+@keyframes bl-chev {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  18% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.25;
+  }
+}
+
+/* кнопка-наклейка (StickerButton главной): наклон, жёсткая тень, на наведении «вдавливается» */
+.bl-btn {
+  --tilt: -2deg;
+  --shadow: var(--toxic);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.75rem 1.25rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 6px 6px 0 0 var(--shadow);
+  rotate: var(--tilt);
+  transition:
+    translate 0.2s var(--snap),
+    rotate 0.2s var(--snap),
+    box-shadow 0.2s var(--snap);
+}
+.bl-btn svg {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+}
+@media (hover: hover) {
+  .bl-btn:hover {
+    translate: 3px 3px;
+    rotate: 0deg;
+    box-shadow: 3px 3px 0 0 var(--shadow);
+  }
+}
+.bl-btn:active {
+  translate: 6px 6px;
+  rotate: 0deg;
+  box-shadow: none;
+}
+.bl-btn--cobalt {
+  background: var(--cobalt);
+  color: var(--paper);
+}
+.bl-btn--ink {
+  --shadow: var(--cobalt);
+  background: var(--ink);
+  color: var(--toxic);
+}
+.bl-btn--sm {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.72rem;
+  box-shadow: 4px 4px 0 0 var(--shadow);
+}
+
+/* ---------- Фон страницы: полутон и синее свечение, как в подвале главной ---------- */
+.bl-page {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+.bl-page::before,
+.bl-page::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.bl-page::before {
+  top: 3rem;
+  right: -8%;
+  width: min(78vw, 46rem);
+  height: 36rem;
+  color: var(--ink-600);
+  opacity: 0.8;
+  background-image: radial-gradient(currentColor 1.1px, transparent 1.7px);
+  background-size: 9px 9px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse at center, #000 0%, transparent 70%);
+}
+.bl-page::after {
+  top: -16rem;
+  left: -20rem;
+  width: 54rem;
+  height: 54rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(0 56 200 / 0.3) 0%, transparent 66%);
+}
+
+/* ---------- Шапка ---------- */
+.bl-top {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.25rem;
+  padding-top: max(0.9rem, env(safe-area-inset-top));
+}
+.bl-logo {
+  display: block;
+  flex: none;
+  width: 5.75rem;
+  rotate: -3deg;
+  transition:
+    rotate 0.3s var(--snap),
+    scale 0.3s var(--snap);
+}
+.bl-logo img {
+  width: 100%;
+}
+@media (hover: hover) {
+  .bl-logo:hover {
+    rotate: 0deg;
+    scale: 1.06;
+  }
+}
+/* на телефоне разделы — лента под шапкой, прокручивается вбок; правый край гаснет: подсказка, что там есть ещё */
+.bl-nav {
+  order: 3;
+  flex: 1 0 100%;
+  display: flex;
+  gap: 1.4rem;
+  margin: 0.55rem calc(var(--pad) * -1) 0;
+  padding-inline: var(--pad);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-block: 1px solid var(--line);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+}
+.bl-nav::-webkit-scrollbar {
+  display: none;
+}
+.bl-nav a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--mute);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.bl-nav a:last-child {
+  padding-right: 2.5rem;
+}
+.bl-nav a:hover {
+  color: var(--paper);
+}
+.bl-nav a.is-here {
+  color: var(--toxic);
+}
+@media (min-width: 1024px) {
+  .bl-top {
+    flex-wrap: nowrap;
+    padding-block: 1.1rem 0.95rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .bl-nav {
+    order: 0;
+    flex: 0 1 auto;
+    gap: clamp(1.1rem, 2vw, 2rem);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .bl-nav a:last-child {
+    padding-right: 0;
+  }
+}
+
+/* ---------- Строка-метка с цепочкой: «Главная / Блог / Рубрика ——— »»»»» ---------- */
+.bl-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.6rem;
+  margin-top: 0.9rem;
+  color: var(--mute);
+}
+.bl-crumbs a,
+.bl-crumbs .is-current {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.bl-crumbs a:hover {
+  color: var(--paper);
+}
+.bl-crumbs .is-current {
+  color: var(--toxic);
+}
+.bl-rule {
+  display: none;
+  flex: 1;
+  min-width: 2rem;
+  height: 1px;
+  margin-inline: 0.6rem;
+  background: var(--line);
+}
+.bl-crumbs .bl-chev {
+  display: none;
+}
+/* телефон: в статье «Главная /» не показываем (домой ведёт логотип) — «Блог / Рубрика» встаёт в одну строку */
+@media (max-width: 767.98px) {
+  .bl-crumb-home {
+    display: none !important;
+  }
+}
+@media (min-width: 768px) {
+  .bl-crumbs {
+    margin-top: 1.5rem;
+  }
+  .bl-rule {
+    display: block;
+  }
+  .bl-crumbs .bl-chev {
+    display: inline-flex;
+  }
+}
+
+/* ---------- Статья: заголовок и подпись ---------- */
+.bl-title {
+  max-width: 68rem;
+  margin-top: 0.5rem;
+  font-size: clamp(2.75rem, 1.35rem + 6.6vw, 6.5rem);
+  line-height: 0.88;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.bl-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 2rem;
+  margin-top: clamp(1.6rem, 3vw, 2.6rem);
+  padding-block: 0.95rem;
+  border-block: 1px solid var(--line);
+}
+.bl-byline-who {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+.bl-byline-who picture {
+  flex: none;
+  rotate: -4deg;
+}
+.bl-byline-photo {
+  width: 2.75rem;
+  height: 3.4rem;
+  object-fit: cover;
+  object-position: 50% 18%;
+  background: var(--cobalt);
+  box-shadow: 3px 3px 0 0 var(--toxic);
+}
+.bl-byline-who p {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.bl-byline-who strong {
+  font-weight: 700;
+  line-height: 1.2;
+}
+.bl-byline-who span,
+.bl-byline-when {
+  font-weight: 600;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.bl-byline-when {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  white-space: nowrap;
+}
+.bl-byline-when span[aria-hidden] {
+  color: var(--toxic);
+}
+
+/* ---------- Статья: раскладка ---------- */
+.bl-layout {
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+@media (min-width: 1024px) {
+  /* текст слева, плашка записи едет справа вместе с прокруткой; автор — под текстом */
+  .bl-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 44rem) minmax(17rem, 20.5rem);
+    justify-content: space-between;
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .bl-prose {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .bl-layout > .bl-cta {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 2rem;
+    margin-top: 0.5rem;
+    rotate: 1.2deg;
+  }
+  .bl-layout > .bl-cta .bl-cta-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .bl-author {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+/* ---------- Текст статьи ---------- */
+.bl-prose {
+  counter-reset: bl-h2;
+  color: rgb(234 244 255 / 0.84);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+@media (min-width: 768px) {
+  .bl-prose {
+    font-size: 1.125rem;
+  }
+}
+.bl-prose > * + * {
+  margin-top: 1.15em;
+}
+/* первый абзац — вводка */
+.bl-prose > p:first-child {
+  font-size: 1.2em;
+  line-height: 1.5;
+  color: var(--paper);
+}
+/* подзаголовки пронумерованы, как секции главной: «[02]» над линией */
+.bl-prose h2 {
+  counter-increment: bl-h2;
+  margin-top: clamp(2.75rem, 5vw, 4rem);
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  font-size: clamp(2.1rem, 1.55rem + 2.5vw, 3.2rem);
+  line-height: 0.92;
+  color: var(--paper);
+  text-wrap: balance;
+}
+.bl-prose h2::before {
+  content: "[" counter(bl-h2, decimal-leading-zero) "]";
+  display: block;
+  margin-bottom: 0.9rem;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  color: var(--toxic);
+}
+.bl-prose h2 + * {
+  margin-top: 0.9em;
+}
+.bl-prose h3 {
+  margin-top: 1.8em;
+  font-size: 1.2em;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--paper);
+}
+.bl-prose strong {
+  font-weight: 700;
+  color: var(--paper);
+}
+.bl-prose a {
+  color: var(--toxic);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.bl-prose a:hover {
+  background: var(--toxic);
+  color: var(--ink);
+  text-decoration-color: transparent;
+}
+.bl-prose > ul > li,
+.bl-prose > ol > li {
+  position: relative;
+  padding-left: 2em;
+}
+.bl-prose > ul > li + li,
+.bl-prose > ol > li + li {
+  margin-top: 0.6em;
+}
+.bl-prose > ul > li::before {
+  content: "✕";
+  position: absolute;
+  left: 0.2em;
+  top: 0;
+  font-weight: 700;
+  color: var(--toxic);
+}
+.bl-prose > ol {
+  counter-reset: bl-li;
+}
+.bl-prose > ol > li {
+  counter-increment: bl-li;
+  padding-left: 2.5em;
+}
+.bl-prose > ol > li::before {
+  content: counter(bl-li, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.04em;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1.55em;
+  line-height: 1.05;
+  color: var(--toxic);
+}
+.bl-note {
+  font-size: 0.9em;
+  color: var(--mute);
+}
+
+/* цитата — клочок светлой бумаги на скотче; несколько подряд ложатся коллажем */
+.bl-prose > .bl-quote {
+  position: relative;
+  isolation: isolate;
+  max-width: 34rem;
+  margin-block: 2.4em;
+  padding: 1.6rem 1.5rem 1.35rem;
+  color: var(--ink);
+  rotate: -1.2deg;
+}
+.bl-prose > .bl-quote + .bl-quote {
+  margin-top: -1.2em;
+}
+.bl-prose > .bl-quote:nth-of-type(even) {
+  margin-left: auto;
+  rotate: 1.4deg;
+}
+.bl-quote::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ice);
+  clip-path: var(--bl-torn-quote);
+}
+.bl-quote::after {
+  content: "";
+  position: absolute;
+  left: -1rem;
+  top: -0.5rem;
+  width: 5.5rem;
+  height: 1.6rem;
+  background: rgb(31 242 255 / 0.75);
+  rotate: -22deg;
+}
+.bl-quote:nth-of-type(even)::after {
+  left: auto;
+  right: -1rem;
+  rotate: 20deg;
+}
+.bl-quote p {
+  font-size: clamp(1.7rem, 1.25rem + 1.9vw, 2.3rem);
+  line-height: 0.96;
+  text-wrap: balance;
+}
+.bl-quote cite {
+  display: block;
+  margin-top: 0.9rem;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cobalt-deep);
+}
+
+/* таблица цен ({{prices}}) */
+.bl-table-wrap {
+  margin-block: 1.6em;
+  overflow-x: auto;
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+}
+.bl-prices {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.bl-prices th,
+.bl-prices td {
+  padding: 0.85em 0.75em;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
+}
+.bl-prices thead th {
+  font-weight: 600;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.bl-prices tbody th {
+  font-weight: 600;
+  color: var(--paper);
+}
+.bl-prices td:nth-child(2) {
+  font-weight: 800;
+  font-size: 1.12em;
+  white-space: nowrap;
+  color: var(--paper);
+}
+.bl-prices td:nth-child(3) {
+  color: var(--mute);
+}
+.bl-prices tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.bl-prices .is-featured > * {
+  background: rgb(31 242 255 / 0.07);
+}
+.bl-prices .is-featured td:nth-child(2) {
+  color: var(--toxic);
+}
+.bl-prices .is-trial > *,
+.bl-prices .is-trial td:nth-child(n) {
+  background: var(--toxic);
+  color: var(--ink);
+}
+.bl-badge {
+  display: inline-block;
+  margin-left: 0.4em;
+  padding: 0.3em 0.5em;
+  font-weight: 700;
+  font-size: 0.6rem;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: 0.15em;
+  background: var(--toxic);
+  color: var(--ink);
+  rotate: -2deg;
+}
+@media (min-width: 640px) {
+  .bl-prices th,
+  .bl-prices td {
+    padding: 0.9em 1.1em;
+  }
+}
+
+/* расписание недели ({{schedule-week}}) */
+.bl-week {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.6rem;
+  margin-block: 1.6em;
+}
+.bl-week-day {
+  padding: 0.95rem 1rem 1.05rem;
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+}
+.bl-week-name {
+  font-size: 1.7rem;
+  line-height: 0.9;
+  color: var(--toxic);
+}
+.bl-week-day ul {
+  margin-top: 0.75rem;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+.bl-week-day li {
+  display: flex;
+  gap: 0.65em;
+}
+.bl-week-day li + li {
+  margin-top: 0.35em;
+}
+.bl-week-day li span {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper);
+}
+
+/* ---------- Плашка «Пробное занятие»: рваный токсичный лист на синем ---------- */
+.bl-cta {
+  position: relative;
+  isolation: isolate;
+  margin-top: 3.5rem;
+  padding: 2.1rem 1.5rem 1.9rem;
+  color: var(--ink);
+}
+.bl-cta::before,
+.bl-cta::after {
+  content: "";
+  position: absolute;
+}
+.bl-cta::before {
+  inset: 0;
+  z-index: -1;
+  background: var(--toxic);
+  clip-path: var(--bl-torn-cta);
+}
+.bl-cta::after {
+  inset: 0.5rem -0.4rem -0.6rem 0.6rem;
+  z-index: -2;
+  background: var(--cobalt);
+  clip-path: var(--bl-torn-sheet);
+  rotate: 1.6deg;
+}
+.bl-cta :focus-visible {
+  outline-color: var(--ink);
+}
+.bl-cta-kicker {
+  font-size: 1.9rem;
+  line-height: 0.9;
+}
+.bl-cta-kicker b {
+  display: block;
+  margin-top: 0.06em;
+  font-size: clamp(5.4rem, 25vw, 7.2rem);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+/* у гротеска заголовков нет знака рубля — ставим его из текстового шрифта, меньше и выше (как в ценах главной) */
+.bl-rub {
+  display: inline-block;
+  margin-left: 0.14em;
+  font-family: var(--sans);
+  font-size: 0.42em;
+  font-weight: 800;
+  letter-spacing: 0;
+  vertical-align: 0.82em;
+}
+.bl-cta-text {
+  max-width: 30rem;
+  margin-top: 1.1rem;
+  font-size: 1.02rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.bl-cta-text a {
+  text-underline-offset: 0.2em;
+}
+.bl-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.95rem 1.1rem;
+  margin-top: 1.4rem;
+}
+.bl-cta .bl-btn--cobalt {
+  --shadow: var(--ink);
+}
+.bl-cta-note {
+  margin-top: 1.5rem;
+  font-weight: 600;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(3 6 13 / 0.72);
+}
+/* в конце главной блога — во всю ширину: цена слева, текст и кнопки справа */
+.bl-cta--wide {
+  margin-top: clamp(4.5rem, 9vw, 7.5rem);
+}
+@media (min-width: 900px) {
+  .bl-cta--wide {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(2.5rem, 6vw, 6rem);
+    padding: 3rem 3.25rem 2.8rem;
+  }
+  .bl-cta--wide .bl-cta-kicker {
+    grid-row: 1 / span 3;
+    font-size: 2.4rem;
+  }
+  .bl-cta--wide .bl-cta-kicker b {
+    font-size: clamp(8rem, 13vw, 11rem);
+  }
+  .bl-cta--wide .bl-cta-text {
+    margin-top: 0;
+    font-size: 1.25rem;
+  }
+}
+
+/* ---------- Автор ---------- */
+.bl-author {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  margin-top: 3.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+.bl-author picture {
+  display: block;
+  rotate: -3deg;
+}
+.bl-author-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 18%;
+  background: var(--cobalt);
+  clip-path: var(--bl-torn-photo);
+}
+.bl-author .bl-label {
+  color: var(--mute);
+}
+.bl-author-name {
+  margin-top: 0.45rem;
+  font-size: 2.4rem;
+  line-height: 0.9;
+}
+.bl-author .bl-author-role {
+  margin-top: 0.55rem;
+  color: var(--toxic);
+}
+.bl-author-bio {
+  margin-top: 0.7rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--mute);
+}
+.bl-author-bio a {
+  color: var(--paper);
+  white-space: nowrap;
+  text-underline-offset: 0.2em;
+  transition: color 0.2s;
+}
+.bl-author-bio a:hover {
+  color: var(--toxic);
+}
+@media (min-width: 640px) {
+  .bl-author {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1.9rem;
+  }
+  .bl-author-name {
+    font-size: 3rem;
+  }
+}
+
+/* ---------- Заголовки разделов и карточки статей ---------- */
+.bl-related {
+  margin-top: clamp(4.5rem, 9vw, 7.5rem);
+}
+.bl-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+.bl-h2 {
+  font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5rem);
+  line-height: 0.86;
+  text-wrap: balance;
+}
+.bl-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.bl-all:hover {
+  color: var(--toxic);
+}
+.bl-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+@media (min-width: 700px) {
+  .bl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .bl-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+/* широкие карточки закрывают дыру в последнем ряду (какие именно — wideClass в templates.ts) */
+@media (min-width: 700px) and (max-width: 1099.98px) {
+  .bl-card--w2 {
+    grid-column: span 2;
+  }
+  .bl-card--w2 .bl-card-title {
+    max-width: 22ch;
+    font-size: 2.6rem;
+  }
+  .bl-card--w2 .bl-card-desc {
+    max-width: 34rem;
+  }
+}
+@media (min-width: 1100px) {
+  .bl-card--w3 {
+    grid-column: span 2;
+  }
+  .bl-card--w3 .bl-card-title {
+    max-width: 24ch;
+    font-size: clamp(2.6rem, 1.4rem + 1.9vw, 3.3rem);
+  }
+  .bl-card--w3 .bl-card-desc {
+    max-width: 36rem;
+    font-size: 1rem;
+  }
+}
+/* карточка: на наведении приподнимается и получает жёсткую тень, как наклейка */
+.bl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.35rem 1.35rem 1.2rem;
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+  color: var(--paper);
+  text-decoration: none;
+  transition:
+    translate 0.25s var(--snap),
+    box-shadow 0.25s var(--snap),
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.bl-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--toxic);
+}
+.bl-card-min {
+  flex: none;
+  color: var(--mute);
+}
+.bl-card-title {
+  font-size: clamp(1.9rem, 1.55rem + 1vw, 2.25rem);
+  line-height: 0.94;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.bl-card-desc {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--mute);
+}
+.bl-card-more {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.4rem;
+  transition: color 0.2s;
+}
+.bl-card-more .bl-chev {
+  height: 0.8rem;
+}
+@media (hover: hover) {
+  .bl-card:hover {
+    translate: -3px -3px;
+    background: var(--ink-700);
+    border-color: var(--toxic);
+    box-shadow: 6px 6px 0 0 var(--toxic);
+  }
+  .bl-card:hover .bl-card-more {
+    color: var(--toxic);
+  }
+}
+.bl-card:active {
+  background: var(--ink-700);
+  border-color: var(--toxic);
+}
+
+/* ---------- Главная блога ---------- */
+.bl-hub-title b {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: max-content;
+  margin-left: -0.03em;
+  padding-top: 0.06em;
+  font-size: clamp(8.5rem, 38vw, 22rem);
+  font-weight: 900;
+  line-height: 0.76;
+  letter-spacing: -0.02em;
+}
+/* синий мазок под словом — как под «29Д» в локации */
+.bl-hub-title b::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 36%;
+  right: -11%;
+  top: 30%;
+  bottom: 2%;
+  background: var(--cobalt);
+  clip-path: var(--bl-torn-stroke);
+  rotate: -4deg;
+}
+.bl-hub-title span {
+  display: block;
+  margin-top: 0.2em;
+  font-size: clamp(2.1rem, 0.9rem + 5.4vw, 5.4rem);
+  line-height: 0.86;
+  color: var(--toxic);
+  text-shadow:
+    0 0 0.18em rgb(31 242 255 / 0.55),
+    0 0 0.6em rgb(31 242 255 / 0.25);
+}
+.bl-hub-intro {
+  display: grid;
+  gap: 1rem 3rem;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.bl-hub-lead {
+  max-width: 38rem;
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.3rem);
+  line-height: 1.55;
+  color: rgb(234 244 255 / 0.84);
+}
+.bl-hub-count {
+  color: var(--mute);
+}
+@media (min-width: 900px) {
+  .bl-hub-intro {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+.bl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.75rem;
+}
+.bl-chips a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid rgb(234 244 255 / 0.3);
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.bl-chips a span {
+  color: var(--toxic);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.2s;
+}
+.bl-chips a:hover {
+  background: var(--toxic);
+  border-color: var(--toxic);
+  color: var(--ink);
+}
+.bl-chips a:hover span {
+  color: var(--cobalt-deep);
+}
+.bl-group {
+  margin-top: clamp(4rem, 8vw, 7rem);
+  scroll-margin-top: 1.5rem;
+}
+.bl-group-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 0.6rem 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+/* контурный номер раздела — как «01 / 02» у залов */
+.bl-group-num {
+  font-size: clamp(3.2rem, 2rem + 5.4vw, 6.2rem);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--toxic);
+}
+.bl-group-count {
+  grid-column: 1 / -1;
+  color: var(--mute);
+}
+@media (min-width: 768px) {
+  .bl-group-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 1.4rem;
+  }
+  .bl-group-count {
+    grid-column: auto;
+    padding-bottom: 0.45rem;
+  }
+}
+
+/* ---------- Лента и подвал ---------- */
+.bl-end {
+  position: relative;
+  margin-top: clamp(5rem, 10vw, 8.5rem);
+  overflow-x: clip;
+}
+.bl-tape {
+  position: relative;
+  z-index: 3;
+  margin-inline: -1rem;
+  overflow: hidden;
+  background: var(--toxic);
+  color: var(--ink);
+  rotate: -1.4deg;
+  translate: 0 0.9rem;
+}
+.bl-tape-run {
+  display: flex;
+  width: max-content;
+  animation: bl-marquee 270s linear infinite;
+}
+.bl-tape-run > span {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-block: 0.55rem 0.45rem;
+  font-size: 1.35rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.bl-tape-run i {
+  margin-inline: 0.9rem;
+  font-size: 0.75em;
+  font-style: normal;
+  color: var(--cobalt);
+}
+@keyframes bl-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.bl-footer {
+  position: relative;
+  padding-block: 3.75rem calc(2rem + env(safe-area-inset-bottom));
+  background: var(--ink-800);
+}
+/* рваный верхний край с бумажным волокном (TornEdge главной) */
+.bl-footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 56px;
+  margin-bottom: -1px;
+  background: var(--bl-edge-footer) no-repeat 0 0 / 100% 100%;
+  pointer-events: none;
+}
+.bl-footer .bl-label {
+  color: var(--mute);
+}
+.bl-footer-grid {
+  display: grid;
+  gap: 2.75rem;
+}
+@media (min-width: 900px) {
+  .bl-footer-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+    gap: 3rem;
+  }
+}
+.bl-logo--footer {
+  width: 8.5rem;
+}
+.bl-footer-studio {
+  margin-top: 1.6rem;
+  font-size: clamp(2.1rem, 1.6rem + 2vw, 3.4rem);
+  line-height: 0.9;
+  white-space: nowrap;
+}
+.bl-footer-addr {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  color: var(--mute);
+}
+.bl-footer-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+  margin-top: 0.6rem;
+}
+.bl-footer-links a,
+.bl-footer-big {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  color: var(--paper);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.bl-footer-big {
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+.bl-footer-links a:hover,
+.bl-footer-links a.is-here,
+.bl-footer-big:hover {
+  color: var(--toxic);
+}
+.bl-footer-contact ul {
+  margin-top: 0.6rem;
+}
+.bl-footer-map {
+  display: inline-block;
+  padding-block: 0.6rem;
+  font-size: 0.95rem;
+  color: var(--mute);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+}
+.bl-footer-map:hover {
+  color: var(--toxic);
+  text-decoration-color: var(--toxic);
+}
+.bl-footer .bl-footer-reply {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  color: var(--toxic);
+}
+.bl-footer-reply::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--toxic);
+}
+.bl-footer-copy {
+  margin-top: 3rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--mute);
+}
+
+/* ---------- Без анимаций ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

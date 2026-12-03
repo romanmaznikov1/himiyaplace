@@ -1,6 +1,5 @@
-import { useMemo, type CSSProperties, type MouseEvent } from "react";
+import { useMemo, type CSSProperties } from "react";
 
-import { scrollToId } from "@/hooks/useLenis";
 import { CONTACTS, DIRECTIONS, WEEK } from "@/lib/content";
 import { cn, mulberry32 } from "@/lib/utils";
 
@@ -53,22 +52,6 @@ export function classes(n: number) {
         ? "занятия"
         : "занятий";
   return `${n} ${word}`;
-}
-
-/**
- * Якорь внутри страницы: плавный скролл Lenis, а с клавиатуры (Enter, detail === 0) фокус
- * переезжает к цели — следующий Tab продолжит уже оттуда (как в Nav).
- */
-export function jumpTo(e: MouseEvent<HTMLElement>, id: string) {
-  e.preventDefault();
-  const keyboard = e.detail === 0;
-  scrollToId(id);
-  const target = document.getElementById(id);
-  if (keyboard && target) {
-    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
-    target.setAttribute("data-nav-target", "");
-    target.focus({ preventScroll: true });
-  }
 }
 
 /** Сегодняшний день недели по Ставрополю (МСК), понедельник = 0. */

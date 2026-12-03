@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
 import { Chevrons } from "@/components/ui/chevrons";
+import { useMedia } from "@/hooks/useMedia";
 import { CONTACTS } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +32,8 @@ export function ScheduleBoard({ className }: { className?: string }) {
   const [current, setCurrent] = useState(today);
   const track = useRef<HTMLOListElement>(null);
   const raf = useRef(0);
+  // лента прокручивается только до lg; на десктопе это сетка, и остановка Tab на ней лишняя
+  const scrollable = !useMedia("(min-width: 1024px)");
 
   // на мобильном лента сразу открыта на сегодняшнем дне (скроллим только саму ленту, не страницу)
   useEffect(() => {
@@ -139,7 +142,7 @@ export function ScheduleBoard({ className }: { className?: string }) {
       <motion.ol
         ref={track}
         onScroll={onScroll}
-        tabIndex={0}
+        tabIndex={scrollable ? 0 : undefined}
         aria-label="Расписание по дням недели"
         variants={list}
         initial={reduce ? undefined : "hidden"}

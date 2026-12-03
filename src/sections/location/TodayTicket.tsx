@@ -1,8 +1,9 @@
 import { useState } from "react";
 
+import { jumpTo } from "@/lib/jump";
 import { cn } from "@/lib/utils";
 
-import { Barcode, classes, DAYS, jumpTo, todayIndex } from "./bits";
+import { Barcode, classes, DAYS, todayIndex } from "./bits";
 
 /**
  * Билет «Сегодня в зале»: что идёт сегодня в студии — первые занятия дня из расписания,

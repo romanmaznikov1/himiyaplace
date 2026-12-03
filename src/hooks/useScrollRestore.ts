@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { HASH_ALIASES, jumpTo, resolveHash, scrollToId } from "@/hooks/useLenis";
 import { NAV } from "@/lib/content";
+import { isAllMounted, whenAllMounted } from "@/lib/mount";
 
 /**
  * Позиция при перезагрузке/«Назад» и переход по ссылке с якорем.
@@ -119,7 +120,9 @@ export function useScrollRestore(settled: boolean) {
             expected = Math.round(window.scrollY);
           }
         }
-      });
+      })
+      // позиция — удобство, а не обязанность: сбой здесь не должен всплывать необработанным отказом
+      .catch(() => {});
     return () => {
       alive = false;
     };
@@ -127,9 +130,15 @@ export function useScrollRestore(settled: boolean) {
 
   // #якорь, набранный/вставленный в адресную строку уже на странице
   useEffect(() => {
-    const onHash = () => {
+    const go = () => {
       const id = resolveHash(window.location.hash);
       if (id) scrollToId(id, { hash: `#${id}` !== window.location.hash });
+    };
+    // якорь внутри секции (#schedule) появляется только вместе с ней: пока секции не все на месте,
+    // сработал бы алиас на начало «Локации» — сначала домонтируем
+    const onHash = () => {
+      if (!isAllMounted() && resolveHash(window.location.hash)) whenAllMounted(() => requestAnimationFrame(go));
+      else go();
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
