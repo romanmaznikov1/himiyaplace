@@ -216,8 +216,10 @@ node scripts/shot.mjs --only coaches --hover "[data-coach='milena']"
 
 ## Превью и выкладка
 
-- Ветка `react` в `romanmaznikov1/himiyaplace` собирается на Vercel (`npm run build` → `dist`). Боевой himiyaplace.ru
-  раздаёт GitHub Pages из ветки `blue` — превью его не трогает.
+- Боевой himiyaplace.ru раздаёт GitHub Pages из ветки `react` в `romanmaznikov1/himiyaplace`: `.github/workflows/pages.yml`
+  при каждом пуше делает `npm ci && npm run build` и выкладывает `dist` (Settings → Pages → Source = GitHub Actions,
+  домен задан там же, CNAME не нужен). Откат на старый сайт: Source → Deploy from a branch → `blue`, `/ (root)`.
+- Та же ветка параллельно собирается на Vercel — превью на `*.vercel.app`.
 - `vercel.json` отдаёт `X-Robots-Tag: noindex, nofollow`: копия на `*.vercel.app` не попадает в поиск. Если боевой сайт
   когда-нибудь переедет на Vercel — этот заголовок убрать, иначе himiyaplace.ru выпадет из Яндекса и Google.
 - Яндекс.Метрика включается только на himiyaplace.ru, превью статистику не портит.

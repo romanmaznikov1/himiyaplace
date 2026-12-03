@@ -1,0 +1,49 @@
+# Боевой сайт himiyaplace.ru: при каждом пуше в ветку react собираем сайт и выкладываем dist на GitHub Pages.
+# В настройках репозитория: Settings → Pages → Source = GitHub Actions, домен himiyaplace.ru задан там же
+# (файл CNAME для такой выкладки не нужен). Откат на старый сайт: Source → Deploy from a branch → blue, / (root).
+name: Pages
+
+on:
+  push:
+    branches: [react]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Одна выкладка за раз; начатую не прерываем, чтобы сайт не остался выложенным наполовину.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
