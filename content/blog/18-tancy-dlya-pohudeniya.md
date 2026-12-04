@@ -6,7 +6,8 @@ description: Помогают ли танцы похудеть? Сколько �
 category: benefit
 author: liza
 date: 2026-09-25
-related: tancy-vmesto-sportzala, tancy-pri-lyuboy-figure, pilates-i-rastyazhka
+updated: 2026-12-04
+related: tancy-vmesto-sportzala, tancy-pri-lyuboy-figure, rezultaty-tancev
 cta: Начните с одного занятия — дальше втянетесь.
 ---
 
@@ -21,8 +22,6 @@ cta: Начните с одного занятия — дальше втянет
 **HipHop** и **Электро** — прыжки, быстрые смены движений, работа ног, высокий пульс.
 
 **High Heels** — много работы ног и корпуса: мышцы укрепляются, осанка выравнивается.
-
-**Пилатес** — укрепляет мышцы корпуса и дополняет танцевальную нагрузку. [Зачем он танцорам](/blog/pilates-i-rastyazhka/).
 
 ## Почему танцы многим подходят лучше спортзала
 

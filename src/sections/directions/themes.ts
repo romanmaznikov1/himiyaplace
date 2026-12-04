@@ -3,9 +3,10 @@ import { blurFrom, blurTo } from "@/lib/motion";
 
 /**
  * Оформление панелей направлений. У каждого стиля свой характер движения:
- * хип-хоп — пружинный «шлепок», хилс — гладкий рывок, контемп — медленно и текуче, электро — рвано, по шагам.
+ * хип-хоп — пружинный «шлепок», хилс — гладкий рывок, контемп — медленно и текуче, электро — рвано, по шагам,
+ * all styles — микс: всё сразу (шлепок, рывок и дрожь по очереди).
  */
-export type Motion = "punch" | "sleek" | "fluid" | "glitch";
+export type Motion = "punch" | "sleek" | "fluid" | "glitch" | "mix";
 
 export type Theme = {
   bg: string;
@@ -149,6 +150,33 @@ export const THEMES: Record<Direction["id"], Theme> = {
     tornSeed: 93,
     tornHeight: 54,
   },
+  // светлый финал стопки после тёмного электро: бумага, а цвета всех направлений — в «эхе» заголовка и брызгах
+  allstyles: {
+    bg: "var(--color-paper)",
+    surface: "bg-paper",
+    fiber: "var(--color-toxic)",
+    text: "text-ink",
+    soft: "text-ink/75",
+    accent: "var(--color-cobalt)",
+    photoFrame: "bg-ink [--shadow-color:var(--color-toxic-deep)]",
+    ticket: "bg-ultra text-paper",
+    chip: "border-ink/70 text-ink",
+    duo: { shadow: "var(--color-ultra)", highlight: "var(--color-toxic-soft)" },
+    videoTone: "contrast-[1.15]",
+    frame: "bg-ink",
+    frameShadow: "var(--color-toxic-deep)",
+    tape: "cobalt",
+    sticker: "cobalt",
+    stickerShadow: "[--shadow-color:var(--color-ink)]",
+    spray: "var(--color-toxic)",
+    numberStroke: "var(--color-ultra)",
+    labelTone: "ink",
+    motion: "mix",
+    tilt: 2.5,
+    flip: false,
+    tornSeed: 58,
+    tornHeight: 62,
+  },
 };
 
 /** Появления блоков внутри панели — у каждого стиля своя механика. */
@@ -174,5 +202,11 @@ export const APPEAR: Record<Motion, { initial: Frame; animate: Frame; transition
     initial: { opacity: 0, x: -24, skewX: 18 },
     animate: { opacity: [0, 1, 0.3, 1, 0.6, 1], x: [-24, 10, -6, 3, 0, 0], skewX: [18, -8, 4, 0, 0, 0] },
     transition: { duration: 0.45, ease: "linear", times: [0, 0.2, 0.4, 0.6, 0.8, 1] },
+  },
+  // микс: въезд с перекосом, как у хилс, и пружинная посадка, как у хип-хопа (без blur — пружина его перелетает)
+  mix: {
+    initial: { opacity: 0, x: -70, skewX: 12, rotate: -3 },
+    animate: { opacity: 1, x: 0, skewX: 0, rotate: 0 },
+    transition: { type: "spring", stiffness: 300, damping: 17, mass: 0.85 },
   },
 };

@@ -83,7 +83,8 @@ function PreloaderScreen() {
 
   useMotionValueEvent(progress, "change", (v) => {
     setStep(v >= 100 ? 3 : v >= 68 ? 2 : v >= 34 ? 1 : 0);
-    setLit(Math.min(4, Math.floor((v + 6) / 25)));
+    // реагенты загораются поровну по шкале: последний — к 100%
+    setLit(Math.min(DIRECTIONS.length, Math.floor(((v + 6) * DIRECTIONS.length) / 100)));
   });
 
   const tear = useCallback(() => {
@@ -307,7 +308,7 @@ function Status({ lines, className }: { lines: string[]; className?: string }) {
   );
 }
 
-/** «Реагенты» — четыре направления-элемента; загораются по мере смешивания. */
+/** «Реагенты» — направления-элементы; загораются по мере смешивания. */
 function Reagents({ lit, className }: { lit: number; className?: string }) {
   return (
     <ul className={cn("flex flex-col", className)}>

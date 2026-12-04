@@ -70,7 +70,7 @@ export function HallsTitle({ halls, className }: { halls: Hall[]; className?: st
       position: "38% 30%",
       tint: "var(--color-ice)",
       blend: "multiply",
-      chip: `01 · ${halls[0].tag}`,
+      chip: `01 · ${halls[0].tag} · ${halls[0].area} м²`,
       chipClass: "bg-toxic text-ink -rotate-[4deg] shadow-[4px_4px_0_0_var(--color-ink)]",
     },
     {
@@ -80,7 +80,7 @@ export function HallsTitle({ halls, className }: { halls: Hall[]; className?: st
       position: "70% 42%",
       tint: "var(--color-toxic)",
       blend: "color",
-      chip: `02 · ${halls[1].tag}`,
+      chip: `02 · ${halls[1].tag} · ${halls[1].area} м²`,
       chipClass: "bg-paper text-ink rotate-[3deg] shadow-[4px_4px_0_0_var(--color-ultra)]",
     },
   ];

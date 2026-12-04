@@ -4,7 +4,7 @@ import { motion, useReducedMotion, type MotionValue } from "motion/react";
 import { Duotone, LoopVideo } from "@/components/ui/loop-video";
 import { Tape } from "@/components/ui/tape";
 import { tornClipPath } from "@/components/ui/torn-edge";
-import type { Direction } from "@/lib/content";
+import type { Direction, Track } from "@/lib/content";
 import { cn, mulberry32 } from "@/lib/utils";
 
 import { APPEAR, type Motion, type Theme } from "./themes";
@@ -90,9 +90,9 @@ export function Barcode({ seed, className }: { seed: number; className?: string 
 }
 
 /**
- * Билетик расписания: день | перфорация | время + кто ведёт | штрих-код.
+ * Билетик расписания: день | перфорация | время + подпись (группа) | штрих-код.
  * dense — плотная сетка (3 колонки на xl, 2 колонки на телефоне уже 360px): там штрих-код уступает место
- * подписи, чтобы «женственный» не обрезался.
+ * подписи, чтобы длинная подпись не обрезалась.
  */
 export function Ticket({
   day,
@@ -121,7 +121,7 @@ export function Ticket({
       </span>
       <span className="flex min-w-0 flex-1 flex-col justify-center pl-2 pr-1.5 md:pl-3 md:pr-2">
         <span className="display text-[1.45rem] leading-none tabular-nums md:text-[1.8rem]">{time}</span>
-        {/* кто ведёт — функциональный факт: без прозрачности, крупнее 11px; узкий display-шрифт помещает «женственный» */}
+        {/* подпись — функциональный факт: без прозрачности, крупнее 11px; узкий display-шрифт помещает длинные слова */}
         {note && (
           <span className="display mt-1 truncate text-[0.9rem] font-bold leading-none tracking-[0.01em]" title={note}>
             {note}
@@ -233,3 +233,37 @@ function PanelLoop({ d, cover, className }: { d: Direction; cover: MotionValue<n
 /** Зубчатые торцы скотча. */
 const TAPE_CLIP =
   "polygon(0 8%, 6% 0, 12% 10%, 18% 0, 24% 6%, 100% 0, 96% 50%, 100% 100%, 90% 92%, 84% 100%, 78% 90%, 0 100%, 4% 50%)";
+
+/** «Пн · Пт 19:00»; если время разное — через « / ». */
+const slotsText = (schedule: Track["schedule"]) => {
+  const byTime = new Map<string, string[]>();
+  for (const { day, time } of schedule) byTime.set(time, [...(byTime.get(time) ?? []), day]);
+  return [...byTime].map(([time, days]) => `${days.join(" · ")} ${time}`).join(" / ");
+};
+
+/**
+ * Ветки направления (у хип-хопа: хип-хоп, Girly Hip-Hop, детский) — по карточке на ветку вместо сетки билетов:
+ * имя, дни и время, пара строк о группе. Цвета — как у билетов темы; наклон и жёсткая тень — как у наклеек.
+ */
+export function TrackCards({ tracks, theme, label }: { tracks: Track[]; theme: Theme; label: string }) {
+  return (
+    <ul className="grid gap-2.5" aria-label={label}>
+      {tracks.map((tr, i) => (
+        <li
+          key={tr.name}
+          className={cn("relative px-4 py-3 md:px-5", theme.ticket)}
+          style={{ rotate: `${[-0.6, 0.5, -0.3][i % 3]}deg`, boxShadow: `4px 4px 0 0 ${theme.frameShadow}` }}
+        >
+          {/* на узком телефоне время переносится под имя, а не сжимает его */}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <h4 className="display text-[1.3rem] leading-none md:text-[1.5rem]">{tr.name}</h4>
+            <span className="display text-[1.05rem] leading-none tabular-nums md:text-[1.2rem]">{slotsText(tr.schedule)}</span>
+          </div>
+          {/* тело — светлее и мягче заголовка. Ветки сейчас только у хип-хопа (тёмный билет); светлым билетам
+              (хилс, электро) понадобится свой цвет текста */}
+          <p className="mt-1.5 text-[13.5px] leading-snug text-paper/80 md:text-[14.5px]">{tr.text}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}

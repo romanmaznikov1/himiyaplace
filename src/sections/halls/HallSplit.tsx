@@ -117,7 +117,7 @@ function SplitPanel({
             <h3 id={titleId}>
               <span className="label inline-flex rotate-[-2deg] items-center gap-2.5 bg-toxic px-3 py-2 text-ink shadow-[4px_4px_0_0_var(--color-ink)]">
                 <Chevrons count={3} bpm={110} size="0.7rem" />
-                {hall.tag} · {number}
+                {hall.tag} · {hall.area}&nbsp;м²
               </span>
               <span className="display mt-5 block text-[clamp(56px,5.4vw,100px)] leading-[0.92] text-paper [text-shadow:0_4px_30px_rgb(3_6_13/0.45)]">
                 {hall.title}

@@ -14,11 +14,18 @@ export const esc = (s: string | number) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export type Inserts = {
-  /** {{schedule: HipHop (Михаил) | HipHop (Лиза)}} → «по понедельникам и средам в 18:00 и …» */
+  /** {{schedule: Хип-хоп | Girly Hip-Hop}} → «по понедельникам и пятницам в 19:00» */
   schedule: (names: string[]) => string;
   /** Блочные вставки — абзац из одного {{prices}} или {{schedule-week}}. */
   blocks: Record<string, () => string>;
 };
+
+/**
+ * Заголовки не рвутся по дефису: «Girly Hip-|Hop» в узкой колонке читается плохо. Слово с дефисом
+ * уходит в .bl-nowrap (blog.css), теги не трогаем. Текст абзацев переносится как обычно.
+ */
+export const keepHyphens = (html: string) =>
+  html.replace(/<[^>]*>|[^\s<>]+-[^\s<>]+/g, (m) => (m.startsWith("<") ? m : `<span class="bl-nowrap">${m}</span>`));
 
 /** Строчная разметка: вставки расписания, ссылки, жирный, курсив, неразрывные пробелы. */
 export function inline(text: string, ins: Inserts): string {
@@ -49,8 +56,8 @@ export function markdown(src: string, ins: Inserts): string {
         if (!make) throw new Error(`неизвестная вставка {{${insert[1]}}}`);
         return make();
       }
-      if (block.startsWith("### ")) return `<h3>${inline(block.slice(4), ins)}</h3>`;
-      if (block.startsWith("## ")) return `<h2>${inline(block.slice(3), ins)}</h2>`;
+      if (block.startsWith("### ")) return `<h3>${keepHyphens(inline(block.slice(4), ins))}</h3>`;
+      if (block.startsWith("## ")) return `<h2>${keepHyphens(inline(block.slice(3), ins))}</h2>`;
       if (lines.every((l) => l.startsWith("- ")))
         return `<ul>\n${lines.map((l) => `  <li>${inline(l.slice(2), ins)}</li>`).join("\n")}\n</ul>`;
       if (lines.every((l) => /^\d+\. /.test(l)))

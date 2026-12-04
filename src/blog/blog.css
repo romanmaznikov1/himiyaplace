@@ -184,6 +184,10 @@ a {
   text-transform: uppercase;
   letter-spacing: -0.01em;
 }
+/* «Hip-Hop», «хип-хоп» в заголовках не рвутся по дефису — keepHyphens() в markdown.ts */
+.bl-nowrap {
+  white-space: nowrap;
+}
 /* текст только для скринридеров */
 .bl-vh {
   position: absolute;

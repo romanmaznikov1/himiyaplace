@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import type { Tile } from "./tiles";
 import { blurFrom, blurTo } from "@/lib/motion";
 
-/** Фото тренера: webp 560/1000 + jpg-запасной. */
+/** Фото тренера: webp 560/1000 + jpg-запасной. Фото ещё нет — заглушка того же размера. */
 export function CoachPicture({
   coach,
   sizes,
@@ -23,6 +23,7 @@ export function CoachPicture({
   className?: string;
   alt: string;
 }) {
+  if (!coach.photo) return <CoachPlaceholder coach={coach} />;
   return (
     <picture>
       <source type="image/webp" srcSet={`${coach.photo.webp560} 560w, ${coach.photo.webp720} 720w, ${coach.photo.webp1000} 1000w`} sizes={sizes} />
@@ -39,6 +40,30 @@ export function CoachPicture({
     </picture>
   );
 }
+
+/**
+ * Заглушка вместо портрета, пока фото нет: кобальтовый лист с полутоном, огромная контурная буква имени
+ * и наклейка «Фото скоро». Размеры — от ширины карточки (cqw: у карточки и у кадра модалки свой @container).
+ */
+export function CoachPlaceholder({ coach, note = "Фото скоро", className }: { coach: Coach; note?: string; className?: string }) {
+  return (
+    <div aria-hidden className={cn("absolute inset-0 overflow-hidden bg-cobalt @container", className)}>
+      <div className="halftone halftone-fade absolute -right-[25%] -top-[12%] h-[85%] w-[95%] text-ink/35 [--dot:7px]" />
+      <div className="absolute -bottom-[6%] -left-[12%] h-[45%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(31_242_255/0.35),transparent)]" />
+      <span className="display absolute left-1/2 top-[40%] -translate-x-1/2 -translate-y-1/2 select-none text-[118cqw] leading-none text-transparent [-webkit-text-stroke:2px_rgb(234_244_255/0.55)]">
+        {coach.firstName.charAt(0)}
+      </span>
+      <SoonNote>{note}</SoonNote>
+    </div>
+  );
+}
+
+/** Бумажная пометка «… скоро» в углу кадра; родителю нужен `@container`. */
+export const SoonNote = ({ children }: { children: string }) => (
+  <span className="label absolute left-[6cqw] top-[6cqw] rotate-[-4deg] bg-paper px-2.5 py-1.5 text-[0.66rem] text-ink shadow-[3px_3px_0_0_var(--color-ink)]">
+    {children}
+  </span>
+);
 
 export const PlayGlyph = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden className={className}>
@@ -101,6 +126,8 @@ export function CoachCard({ coach, tile, onOpen }: Props) {
   const founder = lead.startsWith("Основатель");
   const chips = founder ? restRoles : [lead, ...restRoles];
   const surname = coach.name.split(" ").slice(1).join(" ");
+  // без интервью карточка открывает био — «Подробнее», а не «Смотреть»
+  const action = coach.video ? "Смотреть" : "Подробнее";
 
   return (
     <motion.div
@@ -115,7 +142,7 @@ export function CoachCard({ coach, tile, onOpen }: Props) {
       <motion.article
         data-coach={coach.id}
         data-cursor="hover"
-        data-cursor-label="Смотреть"
+        data-cursor-label={action}
         className="relative"
         animate={on ? "hover" : "rest"}
         variants={{ rest: { rotate: 0, scale: 1 }, hover: { rotate: -tile.rot, scale: 1.03 } }}
@@ -143,7 +170,7 @@ export function CoachCard({ coach, tile, onOpen }: Props) {
           />
 
           {/* быстрая токсичная вспышка-дуотон при наведении (только мышь) */}
-          {canHover && (
+          {canHover && coach.photo && (
             <motion.div
               aria-hidden
               className="pointer-events-none absolute inset-0"
@@ -170,11 +197,12 @@ export function CoachCard({ coach, tile, onOpen }: Props) {
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-linear-to-t from-ink/90 via-ink/45 to-transparent" />
           <div aria-hidden className="halftone halftone-fade pointer-events-none absolute -bottom-[20%] -left-[20%] h-[60%] w-[80%] text-ink/25 [--dot:6px]" />
 
-          {/* ▶ — единственная метка на фото. На тач-экранах видна всегда (ховера нет),
+          {/* ▶ — единственная метка на фото (только если есть интервью). На тач-экранах видна всегда (ховера нет),
               на десктопе с мышью появляется на наведении: там коллаж внахлёст и про видео
               говорят шапка, курсор «Смотреть» и лента.
               Размытие подложки — только с мышью: на телефоне это 5 лишних backdrop-слоёв поверх фото,
               плотная заливка читается так же */}
+          {coach.video && (
           <span
             aria-hidden
             className={cn(
@@ -188,6 +216,7 @@ export function CoachCard({ coach, tile, onOpen }: Props) {
               <PlayGlyph className="size-3.5 translate-x-[1px] @min-[300px]:size-4" />
             </span>
           </span>
+          )}
 
           {/* имя + стиль — всё внизу, лицо свободно */}
           <div className="absolute inset-x-0 bottom-0 px-[5cqw] pb-[5cqw]">
@@ -200,7 +229,7 @@ export function CoachCard({ coach, tile, onOpen }: Props) {
               >
                 {coach.firstName}
               </span>{" "}
-              <span className="label mt-[0.6em] block text-paper/75">{surname}</span>
+              {surname && <span className="label mt-[0.6em] block text-paper/75">{surname}</span>}
             </h3>
             {chips.length > 0 && (
               <p className="label mt-1.5 text-[0.7rem] leading-snug text-toxic [text-shadow:0_1px_10px_rgb(3_6_13/0.95),0_0_2px_rgb(3_6_13/0.8)] @min-[300px]:mt-2 @min-[300px]:text-[0.74rem]">
@@ -222,7 +251,12 @@ export function CoachCard({ coach, tile, onOpen }: Props) {
               exit={{ clipPath: "inset(0 0% 0 100%)", x: 24, transition: { duration: 0.3, ease: [0.7, 0, 0.2, 1] } }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             >
-              <Tape text={[coach.firstName, "Смотреть интервью"]} variant="toxic" speed={7} textClassName="text-[clamp(16px,7cqw,34px)]" />
+              <Tape
+                text={[coach.firstName, coach.video ? "Смотреть интервью" : "Подробнее"]}
+                variant="toxic"
+                speed={7}
+                textClassName="text-[clamp(16px,7cqw,34px)]"
+              />
             </motion.div>
           )}
         </AnimatePresence>
@@ -240,7 +274,7 @@ export function CoachCard({ coach, tile, onOpen }: Props) {
         <button
           type="button"
           aria-haspopup="dialog"
-          aria-label={`${coach.name}: смотреть интервью и подробнее`}
+          aria-label={coach.video ? `${coach.name}: смотреть интервью и подробнее` : `${coach.name}: подробнее о тренере`}
           className="absolute inset-0 z-[3] cursor-pointer outline-offset-4"
           onClick={() => onOpen(coach.id)}
           onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOn(true)}

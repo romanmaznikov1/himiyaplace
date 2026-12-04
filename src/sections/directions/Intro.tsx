@@ -14,6 +14,24 @@ import { cn } from "@/lib/utils";
 import { THEMES } from "./themes";
 import { useCovered, usePanelState } from "./usePanelState";
 
+/** 4 направления · 5 направлений · 21 направление */
+const directionsLabel = (n: number) => {
+  const m10 = n % 10;
+  const m100 = n % 100;
+  const word =
+    m10 === 1 && m100 !== 11
+      ? "направление"
+      : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)
+        ? "направления"
+        : "направлений";
+  return `${n} ${word}`;
+};
+/**
+ * Телефон: карточки по две в ряд. При нечётном числе направлений первая (хип-хоп) — во всю ширину, 3:2:
+ * иначе последняя карточка стоит в ряду одна и выделяется.
+ */
+const WIDE_FIRST = DIRECTIONS.length % 2 === 1;
+
 export function Intro({
   cover,
   panelRef,
@@ -57,7 +75,7 @@ export function Intro({
             <MotionBlurTitle as="h2" text="Направления" className="mt-4 -ml-[0.04em] text-[18.4vw] text-paper md:mt-6" />
             {/*
               наклейка: плоский логотип с подтёками — небольшой, сбоку под концом заголовка. На телефоне — у правого
-              края, правее тире в «4 направления —»; уже 375px места рядом с ним нет, там её не ставим
+              края, правее тире в «5 направлений —»; уже 375px места рядом с ним нет, там её не ставим
             */}
             <picture
               aria-hidden
@@ -84,32 +102,47 @@ export function Intro({
           <div className="mt-8 grid gap-8 md:mt-12 lg:grid-cols-12 lg:items-end lg:gap-6">
             <Reveal kind="rise" className="lg:col-span-5">
               <p className="display text-[clamp(44px,5.2vw,84px)] leading-[0.86]">
-                <span className="text-toxic">4 направления</span> —
+                <span className="text-toxic">{directionsLabel(DIRECTIONS.length)}</span> —
                 <br />
                 один абонемент
               </p>
               <p className="mt-4 max-w-md text-[15px] leading-relaxed text-mute md:text-[17px]">{ty("От первых шагов до баттлов и сцены — с нуля и для продвинутых. Выбирай одно направление или совмещай все.")}</p>
             </Reveal>
 
-            {/* карточки-фото направлений: прыжок к панели */}
-            <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:gap-3 lg:col-span-7" aria-label="Перейти к направлению">
+            {/* карточки-фото направлений: прыжок к панели. Телефон — по две в ряд (первая бывает широкой, см. WIDE_FIRST) */}
+            <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 md:gap-3 lg:col-span-7" aria-label="Перейти к направлению">
               {DIRECTIONS.map((d, i) => {
                 const t = THEMES[d.id];
                 const stripe = d.id === "electro" ? "var(--color-toxic)" : t.bg;
+                const wide = WIDE_FIRST && i === 0;
                 return (
-                  <Reveal key={d.id} as="li" kind="slap" delay={0.06 * i} className={i % 2 ? "sm:translate-y-4" : undefined}>
+                  <Reveal
+                    key={d.id}
+                    as="li"
+                    kind="slap"
+                    delay={0.06 * i}
+                    className={cn(i % 2 && "sm:translate-y-4", wide && "max-sm:col-span-2")}
+                  >
                     <button
                       type="button"
                       onClick={() => onJump(i)}
                       data-cursor="hover"
                       data-cursor-label="Смотреть"
                       aria-label={`${d.title}: перейти к направлению`}
-                      className="group relative block aspect-[3/4] w-full overflow-hidden bg-ink text-left text-paper ring-1 ring-inset ring-line transition-transform duration-200 ease-[var(--ease-snap)] hover:-rotate-2 focus-visible:-rotate-2"
+                      className={cn(
+                        "group relative block aspect-[3/4] w-full overflow-hidden bg-ink text-left text-paper ring-1 ring-inset ring-line transition-transform duration-200 ease-[var(--ease-snap)] hover:-rotate-2 focus-visible:-rotate-2",
+                        wide && "max-sm:aspect-[3/2]",
+                      )}
                     >
                       <picture>
                         {/* телефон: карточка ≈ (100vw − 50px) / 2 = 135–190px; бюджет 160px → 480w и при DPR 3
-                            (2.5–3 точки на px против 5 у 900w) — минус ~120 КБ, пока на экране ещё hero */}
-                        <source type="image/webp" srcSet={`${d.photo.webp480} 480w, ${d.photo.webp900} 900w`} sizes="(min-width: 640px) 22vw, 160px" />
+                            (2.5–3 точки на px против 5 у 900w) — минус ~120 КБ, пока на экране ещё hero. Широкой первой
+                            нужна вся ширина экрана — ей 900w */}
+                        <source
+                          type="image/webp"
+                          srcSet={`${d.photo.webp480} 480w, ${d.photo.webp900} 900w`}
+                          sizes={wide ? "(min-width: 640px) 18vw, calc(100vw - 40px)" : "(min-width: 640px) 18vw, 160px"}
+                        />
                         <img
                           src={d.photo.jpg}
                           width={900}
@@ -117,7 +150,11 @@ export function Intro({
                           alt=""
                           loading="lazy"
                           decoding="async"
-                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-[1.06] group-focus-visible:scale-[1.06]"
+                          className={cn(
+                            "absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-[1.06] group-focus-visible:scale-[1.06]",
+                            // широкая — кадр по верху: лицо и плечи
+                            wide && "max-sm:object-[50%_7%]",
+                          )}
                         />
                       </picture>
                       {/* затемнение снизу под подпись */}
@@ -134,7 +171,13 @@ export function Intro({
                       >
                         {d.number}
                       </span>
-                      <span className="display absolute inset-x-2.5 bottom-2.5 text-[clamp(26px,3vw,46px)] leading-[0.86] md:inset-x-3 md:bottom-3">
+                      {/* пять в ряд: «Контемп» должен влезть в карточку и на 1024px — отсюда 2.2vw */}
+                      <span
+                        className={cn(
+                          "display absolute inset-x-2.5 bottom-2.5 text-[26px] leading-[0.86] sm:text-[clamp(20px,2.2vw,40px)] md:inset-x-3 md:bottom-3",
+                          wide && "max-sm:text-[40px]",
+                        )}
+                      >
                         {d.title}
                       </span>
                     </button>

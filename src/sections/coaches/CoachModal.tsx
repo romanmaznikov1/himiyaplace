@@ -10,7 +10,7 @@ import { useMedia } from "@/hooks/useMedia";
 import { COACHES, CONTACTS, TRIAL, type Coach } from "@/lib/content";
 import { cn, rub } from "@/lib/utils";
 
-import { PlayGlyph } from "./CoachCard";
+import { CoachPicture, CoachPlaceholder, PlayGlyph, SoonNote } from "./CoachCard";
 import { blurFrom, blurTo } from "@/lib/motion";
 
 /**
@@ -318,7 +318,7 @@ function Body({
             : "gap-10 pb-16 pt-20 lg:my-auto lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-16 lg:py-8 xl:gap-24",
         )}
       >
-        {/* видео в рваной рамке: слева и сверху — бумажная кромка */}
+        {/* видео в рваной рамке: слева и сверху — бумажная кромка. Интервью ещё нет — фото (или заглушка) в той же рамке */}
         <motion.div
           className={cn(
             "relative mx-auto aspect-[9/16]",
@@ -340,25 +340,39 @@ function Body({
             className="absolute inset-0 overflow-hidden bg-ink shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)]"
             style={{ clipPath: tornClipPath(seed + 3, { left: true, top: true }, 2.8, 40) }}
           >
-            <video
-              ref={video}
-              src={coach.video}
-              poster={coach.videoPoster}
-              controls={playing}
-              preload="none"
-              playsInline
-              className="h-full w-full bg-ink object-cover"
-              aria-label={`Интервью: ${coach.name}`}
-              onPlay={() => setPlaying(true)}
-              onError={fail}
-            />
-            {failed && (
+            {coach.video ? (
+              <video
+                ref={video}
+                src={coach.video}
+                poster={coach.videoPoster}
+                controls={playing}
+                preload="none"
+                playsInline
+                className="h-full w-full bg-ink object-cover"
+                aria-label={`Интервью: ${coach.name}`}
+                onPlay={() => setPlaying(true)}
+                onError={fail}
+              />
+            ) : coach.photo ? (
+              <div className="absolute inset-0 @container">
+                <CoachPicture
+                  coach={coach}
+                  sizes="(min-width: 1024px) 660px, 450px"
+                  alt={`${coach.name} — тренер школы танцев «Химия», ${coach.role}`}
+                  className="absolute inset-0 h-full w-full object-cover object-[56%_50%]"
+                />
+                <SoonNote>Интервью скоро</SoonNote>
+              </div>
+            ) : (
+              <CoachPlaceholder coach={coach} note="Интервью скоро" />
+            )}
+            {failed && coach.videoPoster && (
               <img src={coach.videoPoster} alt="" aria-hidden draggable={false} className="absolute inset-0 h-full w-full object-cover" />
             )}
           </div>
 
           <AnimatePresence>
-            {!playing && (
+            {coach.video && !playing && (
               <motion.button
                 type="button"
                 onClick={play}
@@ -381,7 +395,7 @@ function Body({
             )}
           </AnimatePresence>
 
-          {!playing && (
+          {coach.video && !playing && (
             <span aria-hidden className="label pointer-events-none absolute -bottom-3 -right-3 rotate-[5deg] bg-cobalt px-3 py-2 text-paper shadow-[3px_3px_0_0_var(--color-toxic)]">
               Со звуком
             </span>
@@ -468,7 +482,7 @@ function NavBtn({ dir, coach, onClick }: { dir: "prev" | "next"; coach: Coach; o
         </svg>
       </span>
       <span className="min-w-0">
-        {/* на 320px «Предыдущий»/«Следующий» упирались друг в друга, а имена резались до «МИХА…» */}
+        {/* на 320px «Предыдущий»/«Следующий» упирались друг в друга, а имена резались до «ВЕРО…» */}
         <span className="label block text-mute">
           <span className="min-[360px]:hidden">{isNext ? "Дальше" : "Назад"}</span>
           <span className="max-[359px]:hidden">{isNext ? "Следующий" : "Предыдущий"}</span>

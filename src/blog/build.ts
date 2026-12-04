@@ -7,7 +7,7 @@
  * author — id тренера из content.ts, date, cta; по желанию related, updated, featured) и текстом
  * в разметке из markdown.ts. Картинка для превью ссылки — public/images/blog/<slug>.jpg (1200×630).
  */
-import { readPosts, type Source } from "./data";
+import { readPosts, SITE, type Source } from "./data";
 import { articlePage, hubPage, sitemap, type Shell } from "./templates";
 import { blogShapes } from "./ui";
 
@@ -24,10 +24,36 @@ export type BlogOutput = {
   warnings: string[];
 };
 
+/**
+ * Удалённые статьи: slug → куда вести. По старому адресу кладётся страница-переадресация (noindex), а не 404:
+ * статья могла попасть в поиск и в закладки. В sitemap её нет.
+ */
+const REMOVED: Record<string, string> = {
+  // пилатеса и растяжки в школе больше нет (декабрь 2026)
+  "pilates-i-rastyazhka": "/blog/",
+};
+
+const redirectPage = (to: string) => `<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Статья удалена — Химия</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${SITE}${to}">
+<meta http-equiv="refresh" content="0; url=${to}">
+</head>
+<body><p><a href="${to}">Все статьи блога «Химии»</a></p></body>
+</html>
+`;
+
 export function buildBlog({ sources, ogSlugs, ...shell }: BlogInput): BlogOutput {
   const { posts, warnings } = readPosts(sources, ogSlugs);
   const pages: Record<string, string> = { "blog/index.html": hubPage(posts, shell) };
   for (const p of posts) pages[`blog/${p.slug}/index.html`] = articlePage(p, posts, shell);
+  for (const [slug, to] of Object.entries(REMOVED)) {
+    if (pages[`blog/${slug}/index.html`]) throw new Error(`Блог: статья ${slug} снова есть — уберите её из REMOVED в build.ts`);
+    pages[`blog/${slug}/index.html`] = redirectPage(to);
+  }
   return { pages, sitemap: sitemap(posts), warnings };
 }
 

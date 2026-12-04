@@ -58,9 +58,13 @@ export function HallCard({ hall, index }: { hall: Hall; index: number }) {
         {look.tapes.map((t) => (
           <TapePiece key={t.seed} {...t} />
         ))}
-        <span className={cn("label absolute -bottom-4 z-10 bg-toxic px-3 py-2 text-ink shadow-[4px_4px_0_0_var(--color-ink)]", look.tag)}>
-          {hall.tag}
-        </span>
+        {/* две наклейки внахлёст: название зала и его площадь */}
+        <div className={cn("absolute -bottom-4 z-10 flex items-end", look.tag)}>
+          <span className="label bg-toxic px-3 py-2 text-ink shadow-[4px_4px_0_0_var(--color-ink)]">{hall.tag}</span>
+          <span className="display -ml-1 mb-1 rotate-[5deg] bg-paper px-2.5 pb-1 pt-1.5 text-[26px] leading-none text-ink tabular-nums shadow-[4px_4px_0_0_var(--color-ultra)]">
+            {hall.area}&nbsp;м²
+          </span>
+        </div>
       </motion.div>
 
       <div className="relative mt-10 px-1">
@@ -69,7 +73,7 @@ export function HallCard({ hall, index }: { hall: Hall; index: number }) {
             <Chevrons count={4} bpm={110} size="0.75rem" />
             Зал {number}
           </span>
-          <span className="sr-only"> — {hall.tag}. </span>
+          <span className="sr-only"> — {hall.tag}, {hall.area}&nbsp;м². </span>
           <span className="display mt-3 block text-[clamp(48px,13vw,72px)] leading-[0.92] text-paper">{hall.title}</span>
         </h3>
         <p className="mt-4 max-w-md text-base leading-relaxed text-paper/85">{hall.description}</p>

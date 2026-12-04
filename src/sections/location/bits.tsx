@@ -25,12 +25,13 @@ const symbolOf = (id: (typeof DIRECTIONS)[number]["id"]) =>
 // какому «элементу» Химии относится занятие — только для явных совпадений по названию
 const KINDS: [RegExp, (typeof DIRECTIONS)[number]["id"]][] = [
   [/high heels/i, "heels"],
-  [/hip ?hop/i, "hiphop"],
+  [/hip[ -]?hop|хип-?хоп/i, "hiphop"],
   [/контемп/i, "contemp"],
   [/электро/i, "electro"],
+  [/all ?styles/i, "allstyles"],
 ];
 
-/** «18:00 HipHop (Миша)» → { time: "18:00", title: "HipHop", note: "Миша", symbol: "Hp" } */
+/** «19:00 Girly Hip-Hop» → { time: "19:00", title: "Girly Hip-Hop", symbol: "Hp" }; «(…)» в конце — note. */
 export function parseSlot(raw: string): Slot {
   const m = raw.match(/^(\d{1,2}:\d{2})\s+(.+?)(?:\s+\(([^)]+)\))?$/);
   if (!m) return { time: "", title: raw };

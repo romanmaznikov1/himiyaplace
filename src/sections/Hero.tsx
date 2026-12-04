@@ -17,20 +17,20 @@ import { MotionBlurTitle } from "@/components/ui/motion-blur-title";
 import { ScrambleText } from "@/components/ui/scramble-text";
 import { StickerButton, TelegramIcon } from "@/components/ui/sticker-button";
 import { Tape } from "@/components/ui/tape";
-import { VelocityMarquee } from "@/components/ui/velocity-marquee";
 import { useMedia } from "@/hooks/useMedia";
 import { CONTACTS, MEDIA, TRIAL } from "@/lib/content";
 import { onReady } from "@/lib/ready";
 import { rub } from "@/lib/utils";
 
-import { SpinSticker, fadeIn, riseIn } from "./hero/parts";
+import { fadeIn, riseIn } from "./hero/parts";
+import { SCHOOL_CAP, SCHOOL_WORDS } from "./hero/school-outline";
 import { blurFrom, blurTo } from "@/lib/motion";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const TAPE = ["ХИМИЯ", "ХИП-ХОП", "ХАЙ ХИЛС", "КОНТЕМП", "ЭЛЕКТРО"];
+const TAPE = ["ХИМИЯ", "ХИП-ХОП", "ХАЙ ХИЛС", "КОНТЕМП", "ЭЛЕКТРО", "ALL STYLES"];
 
-// контурные буквы: утилиту text-outline перебивает цвет текста, поэтому inline
-const OUTLINE: CSSProperties = { color: "transparent", WebkitTextStroke: "2px rgb(10 87 255 / 0.75)" };
+/** Насколько хвост «Ц» уходит ниже строки, в долях её высоты: под него .hx-school оставляет место. */
+const SCHOOL_TAIL = Math.max(...SCHOOL_WORDS.map((w) => w.depth)) / SCHOOL_CAP;
 
 /*
  * Петля логотипа. Телефон (портрет и боком) получает 1280×720 (MEDIA.logoLoop.phone): кадр там ≈ 550–590 CSS px,
@@ -47,7 +47,7 @@ const COVERED_AT = 100 / 145;
 /*
  * Раскладка. Портрет (телефон, планшет стоя) — колонка: шапка постера / логотип / слоган и CTA.
  * Ландшафт — постер поверх кадра: логотип по центру, внизу слева полоса «подпись + слоган + CTA»,
- * справа наклейка, прижавшая скотч. Размер кадра считается от свободной высоты между баром (--rt)
+ * справа скотч наискосок через угол. Размер кадра считается от свободной высоты между баром (--rt)
  * и нижней полосой (--rb): логотип с подтёками занимает ≈ 0.155…0.865 высоты кадра 16:9,
  * т.е. ширина кадра = свободная высота × 2.5. Падающие капли гаснут маской ниже кончиков подтёков,
  * поэтому в слоган не попадают.
@@ -81,6 +81,46 @@ const CSS = `
     top: calc(var(--rt) + (100cqh - var(--rt) - var(--rb)) / 2);
   }
 }
+/* «Школа танцев» за логотипом — стоит на месте. Буквы вытянуты по высоте на всю зону логотипа: верх и низ
+   каждой выходят из-за логотипа, и надпись читается. Это пути (hero/school-outline.ts), а не текст: svg тянется
+   без сохранения пропорций, обводка остаётся ровной (non-scaling-stroke). Хвост «Ц» (--tail высоты строки)
+   уходит ниже рамки — под него оставлено место. Портрет: две строки во всю ширину зоны. Ландшафт: одна строка
+   на 94% ширины между баром и нижней полосой.
+   Цвета: логотип ложится сверху через lighten (максимум по каналам), а в его теле R ≥ 10, G ≥ 114, B ≥ 150 —
+   заливка темнее по всем каналам и прячется за ним целиком; обводка просвечивает лишь в тенях по краям (≈ 5%
+   пикселей). Синий ярче, например #3b7bff, проступает сквозь логотип полосами */
+.hx-school {
+  --gap: 2.5cqh;
+  left: 3cqw;
+  right: 3cqw;
+  top: 3cqh;
+  height: calc((92cqh - var(--gap)) / (2 + var(--tail)) * 2 + var(--gap));
+  gap: var(--gap);
+  fill: rgb(6 40 110 / 0.6);
+  stroke: rgb(10 120 205);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.hx-school svg { width: 100%; min-height: 0; flex: 1 1 0; }
+@media (orientation: landscape) {
+  .hx-school {
+    --st: 1.5cqh;
+    top: calc(var(--rt) + var(--st));
+    height: calc((100cqh - var(--rt) - var(--rb) - var(--st) - 1.5cqh) / (1 + var(--tail)));
+    gap: 3.5cqw;
+  }
+  .hx-school svg { width: auto; height: 100%; min-width: 0; flex: var(--w) 1 0; }
+}
+/* телефон боком: логотип в баре с подтёками — буквам отступ побольше */
+@media (orientation: landscape) and (max-height: 500px) { .hx-school { --st: 4cqh; } }
+@media (min-width: 1024px) { .hx-school { stroke-width: 2.5px; } }
+/* ландшафт: скотч наискосок через правый нижний угол — оба конца за краями кадра. Центр ленты пересекает
+   низ кадра в --td от правого края; низ контейнера уходит на 12svh под кадр (по наклону 22°: tg ≈ 0.404) */
+.hx-tape {
+  --td: clamp(138px, 11.5vw, 220px);
+  bottom: -12svh;
+  right: calc(var(--td) + 12svh * 0.404 - 23px);
+}
 .hx-video {
   -webkit-mask-image: linear-gradient(#000 87%, transparent 93%);
   mask-image: linear-gradient(#000 87%, transparent 93%);
@@ -112,13 +152,6 @@ const tapeIn: Variants = {
   }),
 };
 
-const stickerIn: Variants = {
-  off: { opacity: 0, scale: 1.8, rotate: -40 },
-  on: { opacity: 1, scale: 1, rotate: -8, transition: { type: "spring", stiffness: 400, damping: 16, delay: 0.62 } },
-};
-
-/** Скотч обрезан ножницами: зубчатый левый конец (у ленты справа он уходит под наклейку). */
-const CUT_END = "polygon(9px 0, 100% 0, 100% 100%, 5px 100%, 0 84%, 8px 67%, 2px 50%, 9px 33%, 1px 16%)";
 
 /** Лента-скотч с бликом пластика поверх. */
 function HeroTape({
@@ -151,8 +184,6 @@ function HeroTape({
     </div>
   );
 }
-
-const sticker = <SpinSticker text={`ПРОБНОЕ ЗАНЯТИЕ ✕ ${TRIAL.minutes} МИНУТ ✕ `} center={rub(TRIAL.price)} />;
 
 /** Магнит — только под мышью: на тач-экране это лишняя обёртка с двумя пружинами. */
 function Mag({ on, children }: { on: boolean; children: ReactNode }) {
@@ -233,7 +264,7 @@ export default function Hero() {
           animate={reduce || go ? "on" : "off"}
         >
           <div className="absolute inset-0 flex flex-col landscape:block">
-            {/* --- портрет: шапка постера — подпись, скотч поперёк, наклейка поверх скотча (pb — запас под наклон скотча) --- */}
+            {/* --- портрет: шапка постера — подпись и скотч поперёк (pb — запас под наклон скотча) --- */}
             <motion.div
               aria-hidden
               className="relative z-[5] shrink-0 pb-[4.5vw] pt-[84px] will-change-[opacity,transform] md:pt-[104px] landscape:hidden [@media(max-height:700px)]:pt-[76px]"
@@ -247,26 +278,32 @@ export default function Hero() {
                   <HeroTape variant="toxic" speed={26} className="-rotate-[5deg]" />
                 </motion.div>
               </motion.div>
-              <div className="pointer-events-none absolute right-5 top-[66px] w-[clamp(92px,25vw,168px)] md:right-10 md:top-[80px] [@media(max-height:700px)]:top-[58px] [@media(max-height:700px)]:w-[84px]">
-                <motion.div variants={stickerIn}>{sticker}</motion.div>
-              </div>
             </motion.div>
 
             {/* --- зона логотипа: контейнер, по которому считается размер кадра --- */}
             <div className="relative z-[1] min-h-0 flex-1 [container-type:size] landscape:absolute landscape:inset-0">
-              {/* фон: гигантская контурная строка и полутон — видны сквозь тёмный фон видео (lighten) */}
+              {/* фон: гигантская контурная «Школа танцев» (буквы вытянуты на всю высоту зоны) и полутон — видны
+                  сквозь тёмный фон видео (lighten). Надпись неподвижна (только чуть уходит от мыши вместе с фоном):
+                  портрет — две строки, ландшафт — одна */}
               <motion.div aria-hidden className="absolute inset-0" style={fine ? { x: bgX, y: bgY } : undefined}>
                 <motion.div
                   variants={fadeIn}
                   custom={0.25}
-                  className="absolute inset-x-0 top-1/2 -translate-y-1/2 landscape:top-[calc(var(--rt)+(100%-var(--rt)-var(--rb))/2)]"
+                  className="hx-school absolute flex flex-col landscape:flex-row"
+                  style={{ "--tail": SCHOOL_TAIL } as CSSProperties}
                 >
-                  {/* под Directions строку не крутим: у VelocityMarquee нет паузы, а её кадры шли бы и за кадром */}
-                  {!covered && (
-                    <VelocityMarquee baseVelocity={-1.1} copies={3} itemClassName="display text-[30svh] leading-[0.9] landscape:text-[46svh]">
-                      <span style={OUTLINE}>Школа танцев ✕</span>
-                    </VelocityMarquee>
-                  )}
+                  {SCHOOL_WORDS.map(({ word, w, d }) => (
+                    <svg
+                      key={word}
+                      viewBox={`0 0 ${w} ${SCHOOL_CAP}`}
+                      preserveAspectRatio="none"
+                      overflow="visible"
+                      className="block"
+                      style={{ "--w": w } as CSSProperties}
+                    >
+                      <path d={d} vectorEffect="non-scaling-stroke" />
+                    </svg>
+                  ))}
                 </motion.div>
                 <div className="halftone absolute -left-[10%] bottom-[-10%] h-[60%] w-[55%] text-cobalt opacity-40 [--dot:9px] [mask-image:radial-gradient(closest-side,#000,transparent)]" />
                 <div className="halftone absolute -right-[12%] top-[-8%] h-[55%] w-[50%] text-cobalt-deep opacity-35 [--dot:8px] [mask-image:radial-gradient(closest-side,#000,transparent)]" />
@@ -357,10 +394,10 @@ export default function Hero() {
           />
           <div aria-hidden className="scanlines pointer-events-none absolute -inset-[8%] z-[3] opacity-45" />
 
-          {/* --- ландшафт: скотч от наклейки уходит за правый край, нижний конец прижат наклейкой --- */}
+          {/* --- ландшафт: скотч наискосок через правый нижний угол, оба конца уходят за края (.hx-tape) --- */}
           <motion.div aria-hidden className="pointer-events-none absolute inset-0 z-[5] hidden landscape:block" style={{ opacity: ctaOpacity }}>
             <motion.div
-              className="absolute bottom-[calc(var(--hb)+clamp(108px,9vw,150px)/2)] right-[calc(max(3vw,32px)+clamp(108px,9vw,150px)/2-23px)] top-[30%] w-[46px] origin-bottom rotate-[22deg] [container-type:size] [@media(max-height:500px)]:hidden"
+              className="hx-tape absolute top-[30%] w-[46px] origin-bottom rotate-[22deg] [container-type:size] [@media(max-height:500px)]:hidden"
               style={{ y: tapeY }}
             >
               <motion.div variants={tapeIn} custom={{ x: 90, y: -120, d: 0.36 }} className="absolute inset-0">
@@ -368,13 +405,9 @@ export default function Hero() {
                   variant="cobalt"
                   speed={24}
                   className="absolute left-1/2 top-1/2 w-[100cqh] -translate-x-1/2 -translate-y-1/2 -rotate-90"
-                  style={{ clipPath: CUT_END }}
                 />
               </motion.div>
             </motion.div>
-            <div className="absolute bottom-[var(--hb)] right-[max(3vw,32px)] w-[clamp(108px,9vw,150px)] [@media(max-height:500px)]:bottom-auto [@media(max-height:500px)]:right-[max(4vw,env(safe-area-inset-right))] [@media(max-height:500px)]:top-[calc(var(--rt)+(100%-var(--rt)-var(--rb))/2)] [@media(max-height:500px)]:w-[84px] [@media(max-height:500px)]:-translate-y-1/2">
-              <motion.div variants={stickerIn}>{sticker}</motion.div>
-            </div>
           </motion.div>
         </motion.div>
 

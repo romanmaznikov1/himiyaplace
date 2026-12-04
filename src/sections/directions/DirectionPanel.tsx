@@ -11,8 +11,8 @@ import { useScrollVelocity } from "@/hooks/useScrollVelocity";
 import { CONTACTS, type Direction } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
-import { Appear, DirectionPhoto, EqBars, Ticket, VideoPoster } from "./parts";
-import { THEMES, type Theme } from "./themes";
+import { Appear, DirectionPhoto, EqBars, Ticket, TrackCards, VideoPoster } from "./parts";
+import { THEMES, type Motion, type Theme } from "./themes";
 import { usePanelState } from "./usePanelState";
 
 type Props = {
@@ -40,7 +40,10 @@ export function DirectionPanel({ d, index, enter, cover, panelRef }: Props) {
   const electro = t.motion === "glitch";
   const fluid = t.motion === "fluid";
   const punch = t.motion === "punch";
+  const mix = t.motion === "mix";
   const flip = t.flip;
+  // ветки (хип-хоп): карточки с расписанием заменяют чипы стилей и сетку билетов
+  const tracks = d.tracks;
 
   // накрытая панель: темнеет и чуть «отклеивается»; полностью накрытая — скрыта целиком
   // (data-dir-covered), а пока она ниже экрана или накрыта — её CSS-петли выключены (data-dir-idle)
@@ -94,7 +97,7 @@ export function DirectionPanel({ d, index, enter, cover, panelRef }: Props) {
               <PanelTitle d={d} t={t} live={live} />
             </motion.div>
 
-            {/* лид: плитка-элемент + теглайн + стили */}
+            {/* лид: плитка-элемент + теглайн + стили (у направления с ветками чипов нет — ветки в карточках ниже) */}
             <Appear
               kind={t.motion}
               className={cn(
@@ -118,17 +121,19 @@ export function DirectionPanel({ d, index, enter, cover, panelRef }: Props) {
                   {d.tagline}
                 </p>
               </div>
-              <ul className={cn("flex flex-wrap gap-1.5 md:gap-2", flip && "justify-end")} aria-label="Стили">
-                {d.styles.map((s, i) => (
-                  <li
-                    key={s}
-                    className={cn("label border-[1.5px] px-2.5 py-1.5 !text-[0.7rem] md:px-3", t.chip)}
-                    style={{ rotate: `${((i * 53) % 5) - 2}deg`, background: t.bg }}
-                  >
-                    {s}
-                  </li>
-                ))}
-              </ul>
+              {!tracks && (
+                <ul className={cn("flex flex-wrap gap-1.5 md:gap-2", flip && "justify-end")} aria-label="Стили">
+                  {d.styles.map((s, i) => (
+                    <li
+                      key={s}
+                      className={cn("label border-[1.5px] px-2.5 py-1.5 !text-[0.7rem] md:px-3", t.chip)}
+                      style={{ rotate: `${((i * 53) % 5) - 2}deg`, background: t.bg }}
+                    >
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </Appear>
 
             {/* описание */}
@@ -159,7 +164,7 @@ export function DirectionPanel({ d, index, enter, cover, panelRef }: Props) {
             >
               <motion.div className="will-change-transform" style={reduce ? { rotate: t.tilt } : { rotate: frameRotate, y: frameY }}>
                 <div
-                  className={cn(fluid && "dir-float", electro && "dir-jitter", punch && "animate-beat")}
+                  className={cn(fluid && "dir-float", electro && "dir-jitter", punch && "animate-beat", mix && "dir-mix")}
                   style={{ "--bpm": d.bpm, "--beat-scale": 1.018 } as CSSProperties}
                 >
                   <VideoPoster d={d} theme={t} cover={cover} seed={index * 11 + 2} tapeWords={tapeWords(d)} />
@@ -167,7 +172,7 @@ export function DirectionPanel({ d, index, enter, cover, panelRef }: Props) {
               </motion.div>
             </div>
 
-            {/* расписание + запись */}
+            {/* расписание (билеты или карточки веток) + запись */}
             <Appear
               kind={t.motion}
               delay={0.16}
@@ -182,22 +187,26 @@ export function DirectionPanel({ d, index, enter, cover, panelRef }: Props) {
                   <span className="h-px flex-1 bg-current opacity-30" />
                   <span>{CONTACTS.studio}</span>
                 </p>
-                <ul
-                  className={cn("grid gap-2", d.schedule.length > 2 ? "grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3" : "grid-cols-2")}
-                  aria-label={`Расписание: ${d.title}`}
-                >
-                  {d.schedule.map((s, i) => (
-                    <Ticket
-                      key={`${s.day}-${s.time}-${i}`}
-                      day={s.day}
-                      time={s.time}
-                      note={s.note}
-                      theme={t}
-                      seed={index * 10 + i}
-                      dense={d.schedule.length > 2}
-                    />
-                  ))}
-                </ul>
+                {tracks ? (
+                  <TrackCards tracks={tracks} theme={t} label={`Расписание: ${d.title}`} />
+                ) : (
+                  <ul
+                    className={cn("grid gap-2", d.schedule.length > 2 ? "grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3" : "grid-cols-2")}
+                    aria-label={`Расписание: ${d.title}`}
+                  >
+                    {d.schedule.map((s, i) => (
+                      <Ticket
+                        key={`${s.day}-${s.time}-${i}`}
+                        day={s.day}
+                        time={s.time}
+                        note={s.note}
+                        theme={t}
+                        seed={index * 10 + i}
+                        dense={d.schedule.length > 2}
+                      />
+                    ))}
+                  </ul>
+                )}
               </div>
               <div>
                 <StickerButton
@@ -273,6 +282,18 @@ function Decor({ d, t, index, numberY }: { d: Direction; t: Theme; index: number
       {t.motion === "sleek" && (
         <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,rgb(234_244_255/0.07)_0_1px,transparent_1px_46px)]" />
       )}
+      {/* микс: второй мазок (кобальт) навстречу токсичному и косые линии хилс — приёмы соседних панелей вместе */}
+      {t.motion === "mix" && (
+        <>
+          <Spray
+            seed={index * 7 + 9}
+            color="var(--color-cobalt)"
+            drips={7}
+            className="absolute -left-[62%] top-[6%] aspect-[5/2] w-[160%] rotate-[8deg] opacity-80 md:-left-[26%] md:top-[2%] md:w-[80%]"
+          />
+          <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,rgb(11_31_143/0.07)_0_1px,transparent_1px_46px)]" />
+        </>
+      )}
       {electro && (
         <>
           <div className="absolute left-[10%] top-[40%] size-[90vw] rounded-full bg-[radial-gradient(closest-side,rgb(31_242_255/0.14),transparent)] md:size-[60vw]" />
@@ -284,8 +305,13 @@ function Decor({ d, t, index, numberY }: { d: Direction; t: Theme; index: number
           (и полутон хип-хопа) уходят за нижний край. Маска гасит всё выше нижней трети панели, чтобы
           штрихи не заходили на билеты и подписи. На десктопе номер живёт под описанием (CornerMark). */}
       <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent_64%,#000_80%)] lg:hidden">
-        {t.motion === "punch" && (
-          <div className="halftone halftone-fade absolute -bottom-[14%] -right-[24%] size-[85vw] text-ink/30 [--dot:9px] md:size-[50vw]" />
+        {(t.motion === "punch" || t.motion === "mix") && (
+          <div
+            className={cn(
+              "halftone halftone-fade absolute -bottom-[14%] -right-[24%] size-[85vw] [--dot:9px] md:size-[50vw]",
+              t.motion === "mix" ? "text-cobalt/30" : "text-ink/30",
+            )}
+          />
         )}
         <OutlineNumber d={d} t={t} numberY={numberY} className="absolute -bottom-[5%] -right-[2%] text-[50vw] md:text-[32vw]" />
       </div>
@@ -335,8 +361,13 @@ function CornerMark({ d, t, numberY }: { d: Direction; t: Theme; numberY?: Motio
       aria-hidden
       className={cn("pointer-events-none absolute top-full mt-3 hidden lg:block", t.flip ? "right-0" : "left-0")}
     >
-      {t.motion === "punch" && (
-        <div className="halftone halftone-fade absolute -left-[7vw] -top-[2vw] size-[32vw] text-ink/30 [--dot:9px]" />
+      {(t.motion === "punch" || t.motion === "mix") && (
+        <div
+          className={cn(
+            "halftone halftone-fade absolute -left-[7vw] -top-[2vw] size-[32vw] [--dot:9px]",
+            t.motion === "mix" ? "text-cobalt/30" : "text-ink/30",
+          )}
+        />
       )}
       {/* при leading-none верх цифр этого шрифта — на 0.14em ниже бокса, низ — на 0.8em: поднимаем бокс,
           чтобы цифры начинались сразу под абзацем; маска мягко проявляет их верхнюю четверть */}
@@ -402,7 +433,8 @@ function useVelocitySkew(live: MotionValue<number>, enabled: boolean) {
 
 /**
  * Заголовок панели. На светлых панелях смазанные края «пачкаются», поэтому там другой приём:
- * хип-хоп — сбитая печать (жёсткая кобальтовая копия со сдвигом), контемп — мягкий шлейф-эхо.
+ * хип-хоп — сбитая печать (жёсткая кобальтовая копия со сдвигом), контемп — мягкий шлейф-эхо,
+ * all styles — сбитая печать в два цвета (токсичный и кобальт по разные стороны: стили смешались).
  * Хилс — фирменный motion blur, электро — неон + RGB-сдвиг.
  */
 function PanelTitle({ d, t, live }: { d: Direction; t: Theme; live: MotionValue<number> }) {
@@ -442,17 +474,28 @@ function PanelTitle({ d, t, live }: { d: Direction; t: Theme; live: MotionValue<
   return <EchoTitle d={d} t={t} live={live} bleed={bleed} />;
 }
 
-/** Хип-хоп и контемп: заголовок с «эхом» (сбитая печать / мягкий шлейф), перекос по скорости — всей группой. */
+type Echo = { cls: string; x: string; y: string; o: number };
+
+/** Копии заголовка под ним: сбитая печать хип-хопа, шлейф контемпа, двухцветный сдвиг all styles. */
+const ECHOES: Partial<Record<Motion, Echo[]>> = {
+  punch: [{ cls: "text-cobalt", x: "0.045em", y: "0.04em", o: 1 }],
+  fluid: [
+    { cls: "text-cobalt", x: "0.08em", y: "0", o: 0.22 },
+    { cls: "text-toxic-deep", x: "0.16em", y: "0", o: 0.14 },
+  ],
+  mix: [
+    { cls: "text-toxic-deep", x: "-0.04em", y: "0.035em", o: 1 },
+    { cls: "text-cobalt", x: "0.045em", y: "0.06em", o: 1 },
+  ],
+};
+
+/** Хип-хоп, контемп и all styles: заголовок с «эхом», перекос по скорости — всей группой. */
 function EchoTitle({ d, t, live, bleed }: { d: Direction; t: Theme; live: MotionValue<number>; bleed: string }) {
   const reduce = useReducedMotion();
   const skewX = useVelocitySkew(live, !reduce);
-  const punch = t.motion === "punch";
-  const echoes = punch
-    ? [{ cls: "text-cobalt", x: "0.045em", y: "0.04em", o: 1 }]
-    : [
-        { cls: "text-cobalt", x: "0.08em", y: "0", o: 0.22 },
-        { cls: "text-toxic-deep", x: "0.16em", y: "0", o: 0.14 },
-      ];
+  // жёсткие копии «шлепком» на пружине, мягкий шлейф — медленно
+  const springy = t.motion === "punch" || t.motion === "mix";
+  const echoes = ECHOES[t.motion] ?? [];
 
   return (
     <motion.div className="relative inline-block" style={reduce ? undefined : { skewX, willChange: "transform" }}>
@@ -465,8 +508,8 @@ function EchoTitle({ d, t, live, bleed }: { d: Direction; t: Theme; live: Motion
           whileInView={{ opacity: e.o, x: e.x, y: e.y }}
           viewport={{ once: true, amount: 0.4 }}
           transition={
-            punch
-              ? { type: "spring", stiffness: 420, damping: 14, delay: 0.45 }
+            springy
+              ? { type: "spring", stiffness: 420, damping: 14, delay: 0.45 + i * 0.08 }
               : { duration: 1.6, ease: [0.22, 1, 0.36, 1], delay: 0.4 + i * 0.15 }
           }
         >

@@ -13,6 +13,8 @@ import { HallsTitle } from "./halls/HallsTitle";
 
 const LEAD = "Большой и светлый — для больших групп и постановок, малый и уютный — для занятий в небольших группах.";
 const FEATURES = Array.from(new Set(HALLS.flatMap((h) => h.features)));
+/** Жёлтая бегущая строка: залы с площадью, потом их фишки. */
+const MARQUEE = `${HALLS.map((h) => `${h.tag} · ${h.area} м²`).join(" ✕ ")} ✕ Зеркала ✕ Свет ✕ `;
 
 /**
  * 04 · Залы — яркий синий «разрыв» посреди тёмной страницы.
@@ -81,7 +83,7 @@ export default function Halls() {
         />
         <div className="absolute -inset-x-[5%] top-1/2 -translate-y-1/2 rotate-[-3deg] bg-toxic py-[0.5vw] text-ink shadow-[0_18px_40px_-12px_rgb(0_0_0/0.6)]">
           <VelocityMarquee baseVelocity={-2.5} itemClassName="display text-[clamp(56px,9vw,150px)] leading-[0.92]">
-            Большой зал ✕ Малый зал ✕ Зеркала ✕ Свет ✕{" "}
+            {MARQUEE}
           </VelocityMarquee>
         </div>
       </div>

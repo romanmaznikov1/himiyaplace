@@ -6,7 +6,8 @@ description: Какие результаты дают занятия танца�
 category: benefit
 author: milena
 date: 2026-09-25
-related: nauchitsya-tancevat-s-nulya, vystupleniya-battly-chempionaty, pilates-i-rastyazhka
+updated: 2026-12-04
+related: nauchitsya-tancevat-s-nulya, vystupleniya-battly-chempionaty, tancy-vmesto-sportzala
 cta: План развития на 3 месяца тренер составит прямо на пробном.
 ---
 
@@ -46,5 +47,5 @@ cta: План развития на 3 месяца тренер составит
 ## Что влияет на скорость
 
 - Количество занятий в неделю.
-- Совмещение танцев с [растяжкой и пилатесом](/blog/pilates-i-rastyazhka/).
+- Совмещение нескольких направлений — [один абонемент действует на все](/blog/ceny-na-tancy-stavropol/).
 - Желание пробовать новое и не бояться ошибок.

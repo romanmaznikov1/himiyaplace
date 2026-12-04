@@ -76,6 +76,29 @@
   animation: dir-jitter calc(60s / var(--bpm, 128) * 8) steps(1, end) infinite;
 }
 
+/* all styles: кадр меняет манеру каждые две доли — удар хип-хопа, покачивание контемпа, рывок хилс, дрожь электро */
+@keyframes dir-mix {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  2% { transform: scale(1.03); animation-timing-function: ease-out; }
+  12.5% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  14.5% { transform: scale(1.03); animation-timing-function: ease-out; }
+  25% { transform: none; animation-timing-function: ease-in-out; }
+  37.5% { transform: translate3d(0, -10px, 0) rotate(-1.5deg); animation-timing-function: ease-in-out; }
+  50% { transform: none; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  55% { transform: translate3d(12px, 0, 0) skewX(-4deg); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  75% { transform: none; animation-timing-function: steps(1, end); }
+  76% { transform: translate3d(-5px, 2px, 0); animation-timing-function: steps(1, end); }
+  77% { transform: translate3d(4px, -2px, 0); animation-timing-function: steps(1, end); }
+  78% { transform: translate3d(-2px, 1px, 0); animation-timing-function: steps(1, end); }
+  79% { transform: none; animation-timing-function: steps(1, end); }
+  87.5% { transform: translate3d(5px, -2px, 0); animation-timing-function: steps(1, end); }
+  88.5% { transform: translate3d(-4px, 2px, 0); animation-timing-function: steps(1, end); }
+  89.5%, 100% { transform: none; }
+}
+.dir-mix {
+  animation: dir-mix calc(60s / var(--bpm, 110) * 8) linear infinite;
+}
+
 /* хилс: блик пробегает по кадру */
 @keyframes dir-sheen {
   0%, 62% { transform: translate3d(-130%, 0, 0) skewX(-18deg); }
@@ -101,6 +124,7 @@
 [data-dir-idle] .dir-float,
 [data-dir-idle] .dir-scanbar,
 [data-dir-idle] .dir-jitter,
+[data-dir-idle] .dir-mix,
 [data-dir-idle] .dir-sheen,
 [data-dir-idle] .dir-glitch-a,
 [data-dir-idle] .dir-glitch-b,
@@ -130,6 +154,7 @@
   .dir-float,
   .dir-scanbar,
   .dir-jitter,
+  .dir-mix,
   .dir-sheen,
   .dir-glitch-a,
   .dir-glitch-b {

@@ -25,6 +25,10 @@ export type Category = keyof typeof CATEGORIES;
 
 export type Source = { file: string; text: string };
 
+/** Автор статьи — тренер с фото: оно стоит в подписи статьи и в разметке Person. */
+export type Author = Coach & { photo: NonNullable<Coach["photo"]> };
+const hasPhoto = (c: Coach): c is Author => !!c.photo;
+
 export type Post = {
   file: string;
   slug: string;
@@ -32,7 +36,7 @@ export type Post = {
   seoTitle: string;
   description: string;
   category: Category;
-  author: Coach;
+  author: Author;
   date: string;
   updated: string;
   cta: string;
@@ -75,7 +79,7 @@ export const plural = (n: number, [one, few, many]: [string, string, string]) =>
 const joinRu = (items: string[]) =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} и ${items[items.length - 1]}`;
 
-/** Расписание недели из content.ts: «18:00 HipHop (Михаил)» → время и название группы. */
+/** Расписание недели из content.ts: «19:00 Girly Hip-Hop» → время и название группы. */
 export const WEEK_ITEMS = WEEK.map(({ day, items }) => ({
   day,
   items: items.map((s) => {
@@ -161,6 +165,7 @@ export function readPosts(sources: Source[], ogSlugs: string[]): { posts: Post[]
     if (!(category in CATEGORIES)) errors.push(`${file}: неизвестная рубрика ${meta.category}`);
     const author = COACHES.find((c) => c.id === meta.author);
     if (!author) errors.push(`${file}: неизвестный автор ${meta.author} (в content.ts есть: ${coachIds})`);
+    else if (!hasPhoto(author)) errors.push(`${file}: у автора ${meta.author} ещё нет фото в content.ts — выберите другого`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.date ?? "")) errors.push(`${file}: дата не в виде ГГГГ-ММ-ДД`);
 
     const description = meta.description ?? "";
@@ -204,7 +209,8 @@ export function readPosts(sources: Source[], ogSlugs: string[]): { posts: Post[]
       seoTitle,
       description,
       category,
-      author: author ?? COACHES[0],
+      // с ошибкой выше сборка всё равно остановится — запасной автор только для типов
+      author: author && hasPhoto(author) ? author : COACHES.filter(hasPhoto)[0],
       date: meta.date ?? "",
       updated: meta.updated || meta.date || "",
       cta: meta.cta ?? "",

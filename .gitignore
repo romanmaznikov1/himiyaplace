@@ -9,6 +9,8 @@ dist
 /e1457a230501161.69d387b94ded3.webp
 # исходники медиа: обработанные версии уже лежат в public/media (flat_logo.png остаётся — из него режет scripts/cut-flat-logo.py)
 /coach*.png
+# то же имя, но с кириллической «с» в начале (сoach6.png — фото Изабеллы)
+/сoach*.png
 /hiphop.png
 /highheels.png
 /contemp.png

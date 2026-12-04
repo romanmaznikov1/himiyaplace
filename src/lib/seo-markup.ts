@@ -17,12 +17,18 @@ const ext = (href: string, text: string) => `<a href="${esc(href)}" rel="noopene
 export function seoMarkup(): string {
   const nav = NAV.map((n) => `<li><a href="#${n.id}">${esc(n.label)}</a></li>`).join("");
 
+  const slots = (s: { day: string; time: string }[]) => s.map((x) => `${esc(x.day)} ${esc(x.time)}`).join(", ");
+  // у направления с ветками (хип-хоп) — как в панели: ветка, пара строк о ней и её дни
   const directions = DIRECTIONS.map(
     (d) => `<article>
 <h3>${esc(d.title)} <small>(${esc(d.latin)})</small></h3>
 <p><strong>${esc(d.tagline)}</strong> ${esc(d.description)}</p>
-<p>Стили: ${d.styles.map(esc).join(", ")}.</p>
-<p>Расписание (${esc(CONTACTS.studio)}): ${d.schedule.map((s) => `${esc(s.day)} ${esc(s.time)}${s.note ? ` (${esc(s.note)})` : ""}`).join(", ")}.</p>
+${
+  d.tracks
+    ? `<ul>${d.tracks.map((t) => `<li><strong>${esc(t.name)}</strong> — ${esc(t.text)} Расписание (${esc(CONTACTS.studio)}): ${slots(t.schedule)}.</li>`).join("")}</ul>`
+    : `<p>Стили: ${d.styles.map(esc).join(", ")}.</p>
+<p>Расписание (${esc(CONTACTS.studio)}): ${slots(d.schedule)}.</p>`
+}
 </article>`,
   ).join("\n");
 
@@ -42,7 +48,7 @@ export function seoMarkup(): string {
   const halls = HALLS.map(
     (h) => `<article>
 <h3>${esc(h.tag)}: ${esc(h.title)}</h3>
-<p>${esc(h.description)}</p>
+<p>Площадь — ${h.area}&nbsp;м². ${esc(h.description)}</p>
 <p>${h.features.map(esc).join(", ")}.</p>
 </article>`,
   ).join("\n");

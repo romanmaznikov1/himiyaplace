@@ -49,7 +49,7 @@ export const TRIAL = {
 } as const;
 
 export type Direction = {
-  id: "hiphop" | "heels" | "contemp" | "electro";
+  id: "hiphop" | "heels" | "contemp" | "electro" | "allstyles";
   /** «Элемент» периодической таблицы Химии — фирменная шутка бренда. */
   symbol: string;
   number: string;
@@ -60,6 +60,9 @@ export type Direction = {
   description: string;
   styles: string[];
   schedule: { day: string; time: string; note?: string }[];
+  /** Ветки внутри направления (у хип-хопа: хип-хоп, Girly Hip-Hop, детский) — из них собраны styles и schedule;
+   *  в панели вместо чипов и билетов — карточка на ветку (TrackCards). */
+  tracks?: Track[];
   video: string;
   poster: string;
   /** Постер-иллюстрация направления 3:4 (1086×1448 исходник). */
@@ -72,6 +75,49 @@ const dirPhoto = (id: string) => ({
   jpg: `/media/directions/photos/${id}-900.jpg`,
 });
 
+/** Ветка направления: своя группа, свои дни и пара строк о ней. */
+export type Track = {
+  name: string;
+  text: string;
+  schedule: { day: string; time: string }[];
+};
+
+const DAY_ORDER = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+
+/** Плоское расписание всех веток по порядку недели, с именем ветки в note (а не тренера). */
+const trackSchedule = (tracks: Track[]) =>
+  tracks
+    .flatMap((t) => t.schedule.map((s) => ({ ...s, note: t.name })))
+    .sort((a, b) => DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day) || a.time.localeCompare(b.time));
+
+// тексты веток — по описаниям из блога школы (01, 05, 11): «мягкие линии и подача», «через игру и музыку»
+const HIPHOP_TRACKS: Track[] = [
+  {
+    name: "Хип-хоп",
+    text: ty("Для подростков и взрослых: базовые шаги, грувы, работа с битом и импровизация."),
+    schedule: [
+      { day: "Пн", time: "19:00" },
+      { day: "Пт", time: "19:00" },
+    ],
+  },
+  {
+    name: "Girly Hip-Hop",
+    text: ty("Хип-хоповая основа с женственной подачей: тот же грув, но мягкие линии, пластика и яркая подача."),
+    schedule: [
+      { day: "Пн", time: "19:00" },
+      { day: "Пт", time: "19:00" },
+    ],
+  },
+  {
+    name: "Детский хип-хоп",
+    text: ty("Отдельная группа для детей: через игру и музыку развиваем координацию, чувство ритма и музыкальность."),
+    schedule: [
+      { day: "Вт", time: "18:00" },
+      { day: "Чт", time: "18:00" },
+    ],
+  },
+];
+
 export const DIRECTIONS: Direction[] = [
   {
     id: "hiphop",
@@ -83,17 +129,9 @@ export const DIRECTIONS: Direction[] = [
     tagline: "Грув. Бит. Свобода.",
     description:
       ty("База уличного танца: качаем грув, слышим бит и танцуем по-своему. От первых шагов до баттлов и сцены — с нуля и для продвинутых."),
-    styles: ["HipHop", "HipHop хорео", "Женственный HipHop", "HipHop дети"],
-    schedule: [
-      { day: "Пн", time: "18:00", note: "Михаил" },
-      { day: "Пн", time: "19:00", note: "женственный" },
-      { day: "Пн", time: "19:00", note: "Лиза" },
-      { day: "Вт", time: "18:00", note: "дети" },
-      { day: "Ср", time: "18:00", note: "Михаил" },
-      { day: "Чт", time: "18:00", note: "дети" },
-      { day: "Пт", time: "19:00", note: "женственный" },
-      { day: "Пт", time: "19:00", note: "Лиза" },
-    ],
+    styles: HIPHOP_TRACKS.map((t) => t.name),
+    schedule: trackSchedule(HIPHOP_TRACKS),
+    tracks: HIPHOP_TRACKS,
     video: "/media/directions/hiphop.mp4",
     poster: "/media/directions/hiphop.jpg",
     photo: dirPhoto("hiphop"),
@@ -145,25 +183,48 @@ export const DIRECTIONS: Direction[] = [
     bpm: 128,
     tagline: "Скорость. Акценты. Драйв.",
     description:
-      ty("Быстрые руки, чёткие акценты и энергия баттлов. Электро — это скорость, точность и чистый драйв клубной сцены."),
-    styles: ["Electro Dance", "Хендс", "Баттлы"],
+      ty("Быстрые руки, чёткая геометрия линий и акценты точно в бит. Электро — это скорость, контроль и ритм электронной музыки."),
+    styles: ["Electro Dance", "Геометрия"],
     schedule: [{ day: "Вс", time: "19:00" }],
     video: "/media/directions/electro.mp4",
     poster: "/media/directions/electro.jpg",
     photo: dirPhoto("electro"),
   },
+  {
+    id: "allstyles",
+    symbol: "As",
+    number: "05",
+    title: "All Styles",
+    latin: "all styles",
+    bpm: 110,
+    tagline: "Все стили. Один класс.",
+    description:
+      ty("Смесь многих направлений в одном классе: грув хип-хопа, пластика, чёткие акценты и импровизация. Учимся легко переключаться между стилями и собирать из них свой."),
+    styles: ["All Styles", "Микс направлений", "Импровизация"],
+    schedule: [
+      { day: "Пн", time: "20:00" },
+      { day: "Пт", time: "20:00" },
+    ],
+    // Своего видео и постера пока нет — временная склейка из роликов и постеров остальных направлений
+    // (видео: 4 × 2.25 с; постер: четыре постера 2 × 2). Настоящие файлы кладутся под теми же именами.
+    video: "/media/directions/allstyles.mp4",
+    poster: "/media/directions/allstyles.jpg",
+    photo: dirPhoto("allstyles"),
+  },
 ];
 
 export type Coach = {
-  id: "milena" | "veronika" | "anna" | "liza" | "mikhail";
+  id: "milena" | "veronika" | "anna" | "liza" | "isabella";
   name: string;
   firstName: string;
   role: string;
   short: string;
   bio: string;
-  photo: { webp1000: string; webp720: string; webp560: string; jpg: string };
-  video: string;
-  videoPoster: string;
+  /** Нет фото — на карточке и в модалке заглушка (CoachPlaceholder). */
+  photo?: { webp1000: string; webp720: string; webp560: string; jpg: string };
+  /** Нет интервью — в модалке вместо плеера фото (или заглушка) с плашкой «Интервью скоро». */
+  video?: string;
+  videoPoster?: string;
 };
 
 const photo = (id: string) => ({
@@ -189,7 +250,7 @@ export const COACHES: Coach[] = [
     id: "veronika",
     name: "Вероника Лихоман",
     firstName: "Вероника",
-    role: "Женственный HipHop · HipHop дети",
+    role: "Girly Hip-Hop",
     short: ty("Победитель Fresh Up, призёр Project 818. Больше 50 мастер-классов у топовых хореографов."),
     bio: ty("Победитель Fresh Up, призёр Всероссийских соревнований Project 818. Посетила более 50 мастер-классов у топовых хореографов: Дрон, Зуб, Вика Галактион, Апилат, Егор Гуфранов, Арискин, Ваня Кашпур, Даша Ролик, Макс Тхай, Кирилл Захаров, Шпиль и многие другие. Вероника заряжает энергией и влюбляет в танцы с первого занятия!"),
     photo: photo("veronika"),
@@ -218,16 +279,16 @@ export const COACHES: Coach[] = [
     video: "/media/coach-video/liza.mp4",
     videoPoster: "/media/coach-video/liza.jpg",
   },
+  // Достижения Изабеллы — временный текст по образцу Лизы и Вероники (придуман, не факты): заменить на настоящие.
+  // Фамилии и интервью пока нет — когда появятся: name, video и videoPoster.
   {
-    id: "mikhail",
-    name: "Михаил Степаненко",
-    firstName: "Михаил",
-    role: "HipHop хорео",
-    short: ty("Участник команды Bust a Move, 7 место на Volga Champ с S1 Family."),
-    bio: ty("Участник команды Bust a Move, 7 место на Volga Champ с командой S1 Family, победитель многих чемпионатов юга России и всей страны. Постоянно развивается у топовых хореографов: Кирилл Зуб, Вика Галактион, Diana Matos, Dron, Саша и Алина Бариловы, Яна Дон, Егор Гуфранов, Аня Тарасенко, Серёжа Арискин и другие. Михаил сносит харизмой и будто вшивает в тебя свои знания!"),
-    photo: photo("mikhail"),
-    video: "/media/coach-video/mikhail.mp4",
-    videoPoster: "/media/coach-video/mikhail.jpg",
+    id: "isabella",
+    name: "Изабелла",
+    firstName: "Изабелла",
+    role: "All Styles",
+    photo: photo("isabella"),
+    short: ty("Призёр Project 818 и Dance Fest в номинации All Styles. Танцует хип-хоп, вог, дэнсхолл и контемп."),
+    bio: ty("Призёр Всероссийских соревнований Project 818 и Dance Fest в номинации All Styles, финалист баттлов юга России. Танцует хип-хоп, вог, дэнсхолл, хаус и контемп — и собирает из них свой стиль. Постоянно развивается на интенсивах и мастер-классах топовых хореографов страны. Изабелла учит не бояться никакой музыки и танцевать по-своему с первого занятия!"),
   },
 ];
 
@@ -272,13 +333,15 @@ export const PRICES: Price[] = [
 ];
 
 export const PRICE_NOTES = {
-  allDirections: ty("Один абонемент — на все направления: совмещай хип-хоп, хай хилс, контемп и электро."),
+  allDirections: ty("Один абонемент — на все направления: совмещай хип-хоп, хай хилс, контемп, электро и All Styles."),
   single: ty(`Разовое занятие без абонемента — ${SINGLE_CLASS} ₽. Скидки на абонементах — по сравнению с ним.`),
 } as const;
 
 export type Hall = {
   id: "big" | "small";
   tag: string;
+  /** Площадь, м². */
+  area: number;
   title: string;
   description: string;
   features: string[];
@@ -290,6 +353,7 @@ export const HALLS: Hall[] = [
   {
     id: "big",
     tag: "Большой зал",
+    area: 154,
     title: "Простор для всей команды",
     description: ty("Много воздуха и света: места хватает и большой группе, и постановке целиком."),
     features: ["Зеркала", "Кондиционеры", "Яркий свет"],
@@ -307,6 +371,7 @@ export const HALLS: Hall[] = [
   {
     id: "small",
     tag: "Малый зал",
+    area: 75,
     title: "Уютный и камерный",
     description: ty("Тёмные стены, мягкая подсветка и зеркала вдоль всей стены — для занятий небольшой группой."),
     features: ["Зеркала во всю стену", "Подсветка", "Кондиционер"],
@@ -325,11 +390,11 @@ export const HALLS: Hall[] = [
 
 /** Полное недельное расписание студии «Север» — для блока локации. */
 export const WEEK = [
-  { day: "Понедельник", short: "Пн", items: ["18:00 HipHop (Михаил)", "19:00 Женственный HipHop", "19:00 HipHop (Лиза)", "20:00 Контемп", "20:00 All Styles"] },
-  { day: "Вторник", short: "Вт", items: ["18:00 HipHop дети", "18:30 Второй состав", "20:00 High Heels"] },
-  { day: "Среда", short: "Ср", items: ["18:00 HipHop (Михаил)", "19:00 Первый состав"] },
-  { day: "Четверг", short: "Чт", items: ["18:00 HipHop дети", "18:30 Второй состав", "20:00 Контемп", "20:00 High Heels"] },
-  { day: "Пятница", short: "Пт", items: ["19:00 Женственный HipHop", "19:00 HipHop (Лиза)", "20:00 All Styles"] },
+  { day: "Понедельник", short: "Пн", items: ["19:00 Хип-хоп", "19:00 Girly Hip-Hop", "20:00 Контемп", "20:00 All Styles"] },
+  { day: "Вторник", short: "Вт", items: ["18:00 Детский хип-хоп", "18:30 Второй состав", "20:00 High Heels"] },
+  { day: "Среда", short: "Ср", items: ["19:00 Первый состав"] },
+  { day: "Четверг", short: "Чт", items: ["18:00 Детский хип-хоп", "18:30 Второй состав", "20:00 Контемп", "20:00 High Heels"] },
+  { day: "Пятница", short: "Пт", items: ["19:00 Хип-хоп", "19:00 Girly Hip-Hop", "20:00 All Styles"] },
   { day: "Суббота", short: "Сб", items: ["15:00 Первый состав"] },
   { day: "Воскресенье", short: "Вс", items: ["19:00 Электро"] },
 ] as const;

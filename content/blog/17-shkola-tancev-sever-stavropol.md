@@ -6,6 +6,7 @@ description: Школа танцев «Химия» на севере Ставр
 category: studio
 author: milena
 date: 2026-09-25
+updated: 2026-12-04
 related: probnoe-zanyatie, tancy-posle-raboty, ceny-na-tancy-stavropol
 cta: Приходите — познакомимся лично.
 ---
@@ -24,7 +25,7 @@ cta: Приходите — познакомимся лично.
 
 ## Что есть в студии
 
-- 8 направлений танцев и фитнеса — [какое выбрать](/blog/kakoy-tanec-vybrat/).
+- 5 направлений танцев — [какое выбрать](/blog/kakoy-tanec-vybrat/).
 - Занятия для детей, подростков и взрослых.
 - Вечернее расписание и занятия в выходные — [все группы по дням](/blog/tancy-posle-raboty/).
 - Один абонемент на все направления — [цены](/blog/ceny-na-tancy-stavropol/).

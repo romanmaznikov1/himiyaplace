@@ -40,8 +40,11 @@ const coachUrl = (id: Coach["id"] | null) => {
   return `${pathname}${params.length ? `?${params.join("&")}` : ""}${hash}`;
 };
 
-/** Сцены и команды из био тренеров (content.ts) — бегут лентой под коллажем. */
-const STAGES = ["Fresh Up", "Project 818", "Volga Champ", "S1 Family", "Bust a Move", "HIMIYA", "S1Contest", "Dance Fest"];
+/** Сцены и команды тренеров (часть — из их био в content.ts) — бегут лентой под коллажем. */
+const STAGES = ["Fresh Up", "Project 818", "HIMIYA", "S1 Contest", "M.Stage", "Bust a Move", "Dance Fest", "Барахолка"];
+
+/** Полароиды за курсором — только настоящие фото (у тренера без фото на карточке заглушка). */
+const TRAIL = COACHES.flatMap((c) => (c.photo ? [c.photo.webp560] : []));
 
 /**
  * Тренеры — коллаж портретов как блок ABOUT US из референса: плитки «брошены на стол»,
@@ -167,7 +170,7 @@ export default function Coaches() {
       <div className="relative px-5 md:px-10 xl:px-16">
         {/* шапка: за курсором летят полароиды тренеров (только мышь) */}
         <ImageTrail
-          images={COACHES.map((c) => c.photo.webp560)}
+          images={TRAIL}
           size={150}
           every={110}
           className="-mx-5 -mb-24 px-5 pb-24 md:-mx-10 md:px-10 xl:-mx-16 xl:px-16"
@@ -232,7 +235,7 @@ export default function Coaches() {
               </h3>
               <p className="mt-4 text-[15px] leading-relaxed text-paper/80 md:text-base">
                 Школу основала Милена Горбик — многократная чемпионка России по HipHop. В команде — победители и
-                призёры Fresh Up и Project 818, танцоры HIMIYA, S1 Family и Bust a Move.{" "}
+                призёры Fresh Up и Project 818, танцоры команды HIMIYA.{" "}
                 <span className="text-mute">И каждый продолжает учиться у топовых хореографов страны.</span>
               </p>
               <a

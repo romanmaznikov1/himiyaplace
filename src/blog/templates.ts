@@ -6,8 +6,8 @@
 import { BLOG, CONTACTS, MEDIA, NAV, TRIAL, type Coach } from "../lib/content";
 import { ty } from "../lib/typograph";
 import { rub } from "../lib/utils";
-import { CATEGORIES, DEFAULT_OG, SITE, SITE_NAME, formatDate, plural, postUrl, type Category, type Post } from "./data";
-import { esc, inline, type Inserts } from "./markdown";
+import { CATEGORIES, DEFAULT_OG, SITE, SITE_NAME, formatDate, plural, postUrl, type Author, type Category, type Post } from "./data";
+import { esc, inline, keepHyphens, type Inserts } from "./markdown";
 import { ICONS, chevrons } from "./ui";
 
 export type Shell = {
@@ -65,7 +65,7 @@ const breadcrumbs = (items: [name: string, url: string][]) => ({
 /** Должность автора для подписи: у основателя — как на главной, остальным добавляем «Тренер». */
 const authorRole = (c: Coach) => (c.role.startsWith("Основатель") ? c.role : `Тренер · ${c.role}`);
 
-const coachPicture = (c: Coach, cls: string, alt: string, lazy: boolean) =>
+const coachPicture = (c: Author, cls: string, alt: string, lazy: boolean) =>
   `<picture><source type="image/webp" srcset="${c.photo.webp560}" /><img class="${cls}" src="${c.photo.jpg}" width="1000" height="1250" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ""} decoding="async" /></picture>`;
 
 const logo = (cls: string, lazy = false) =>
@@ -206,7 +206,7 @@ const wideClass = (i: number, n: number) => {
 /** Карточка статьи. Наверху — рубрика (в «Читайте также») или автор (на главной блога, где рубрика — заголовок раздела). */
 const postCard = (p: Post, top: "category" | "author", i: number, n: number) => `<a class="bl-card${wideClass(i, n)}" href="${postUrl(p)}">
           <span class="bl-card-top"><span>${esc(top === "category" ? CATEGORIES[p.category] : p.author.name)}</span><span class="bl-card-min">${p.minutes} мин</span></span>
-          <h3 class="bl-card-title">${esc(ty(p.title))}</h3>
+          <h3 class="bl-card-title">${keepHyphens(esc(ty(p.title)))}</h3>
           <span class="bl-card-desc">${esc(ty(p.description))}</span>
           <span class="bl-card-more">Читать ${chevrons(3)}</span>
         </a>`;
@@ -258,7 +258,7 @@ export function articlePage(p: Post, posts: Post[], shell: Shell): string {
 
       <article class="bl-article">
         <header class="bl-head">
-          <h1 class="bl-title">${esc(ty(p.title))}</h1>
+          <h1 class="bl-title">${keepHyphens(esc(ty(p.title)))}</h1>
           <div class="bl-byline">
             <div class="bl-byline-who">
               ${coachPicture(a, "bl-byline-photo", "", false)}
