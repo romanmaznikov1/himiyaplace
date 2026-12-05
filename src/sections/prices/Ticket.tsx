@@ -1,8 +1,10 @@
-import { useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 
 import { Chevrons } from "@/components/ui/chevrons";
 import { StickerButton, TelegramIcon } from "@/components/ui/sticker-button";
+import { useInViewport } from "@/hooks/useInViewport";
+import { useMedia } from "@/hooks/useMedia";
 import { CONTACTS, type Price } from "@/lib/content";
 import { cn, rub } from "@/lib/utils";
 import { Barcode } from "./Barcode";
@@ -48,7 +50,8 @@ type Props = { price: Price; index: number; className?: string };
 /**
  * Билет-абонемент: тело с зубчатым краем + корешок за перфорацией со штрих-кодом.
  * Раздаётся «шлепком» при скролле; при наведении — 3D-наклон за курсором, подъём с жёсткой тенью,
- * скан-линия по штрих-коду и корешок, который вот-вот оторвут.
+ * скан-линия по штрих-коду и корешок, который вот-вот оторвут. На телефоне наведения нет — подъём,
+ * скан-линия и надорванный корешок достаются билету, который проезжает середину экрана.
  */
 export function Ticket({ price, index, className }: Props) {
   const reduce = useReducedMotion();
@@ -110,15 +113,26 @@ export function Ticket({ price, index, className }: Props) {
     gy.set(e.clientY - r.top);
   };
 
+  // На таче «горячим» становится билет под линией чуть выше середины экрана (полоска 45–46% высоты):
+  // в одну колонку с зазором 36px под ней не больше одного билета. Наклона и блика нет — им нужен курсор.
+  const touch = useMedia("(hover: none)");
+  const liRef = useRef<HTMLLIElement>(null);
+  const focused = useInViewport(liRef, "-45% 0px -54% 0px", touch);
+  const active = hot || (touch && focused);
+  useEffect(() => {
+    if (touch) lift.set(focused && !reduce ? -10 : 0);
+  }, [touch, focused, reduce, lift]);
+
   const shadow = featured
-    ? `drop-shadow(${hot ? "14px 16px" : "9px 10px"} 0 var(--color-cobalt))`
-    : `drop-shadow(${hot ? "10px 12px" : "0px 0px"} 0 var(--color-toxic))`;
+    ? `drop-shadow(${active ? "14px 16px" : "9px 10px"} 0 var(--color-cobalt))`
+    : `drop-shadow(${active ? "10px 12px" : "0px 0px"} 0 var(--color-toxic))`;
 
   const skin = featured ? "border-ink/15 bg-toxic text-ink" : "border-line bg-ink-700 text-paper";
   const label = `Записаться на абонемент: ${price.count} ${price.unit} за ${rub(price.total)} — написать в Telegram`;
 
   return (
     <motion.li
+      ref={liRef}
       data-ticket={price.id}
       className={cn("relative list-none [perspective:1100px]", className)}
       initial={{ opacity: 0, x: deal.x, y: deal.y, rotate: base + deal.r, scale: 1.08 }}
@@ -225,8 +239,8 @@ export function Ticket({ price, index, className }: Props) {
             aria-hidden
             className={cn("relative w-[21cqw] shrink-0 border border-l-0 @lg:w-[22cqw]", skin)}
             style={{ ...STUB_MASK, transformOrigin: "0% 100%" }}
-            animate={hot && !reduce ? { rotate: [0, 5, 1.5, 4, 2.6], x: [0, 3, 1, 2.5, 2] } : { rotate: 0, x: 0 }}
-            transition={hot ? { duration: 0.75, ease: "easeOut" } : { type: "spring", stiffness: 420, damping: 16 }}
+            animate={active && !reduce ? { rotate: [0, 5, 1.5, 4, 2.6], x: [0, 3, 1, 2.5, 2] } : { rotate: 0, x: 0 }}
+            transition={active ? { duration: 0.75, ease: "easeOut" } : { type: "spring", stiffness: 420, damping: 16 }}
           >
             <div className="absolute inset-y-[12%] left-[18%] right-[38%] overflow-hidden">
               <Barcode seed={price.id} className={cn("h-full w-full", featured ? "text-ink" : "text-paper")} />
@@ -234,8 +248,8 @@ export function Ticket({ price, index, className }: Props) {
                 <motion.div
                   className="absolute inset-0"
                   initial={false}
-                  animate={hot ? { y: ["-2%", "102%"], opacity: [0, 1, 1, 0] } : { y: "-2%", opacity: 0 }}
-                  transition={hot ? { duration: 1.15, repeat: Infinity, ease: "easeInOut", repeatDelay: 0.1 } : { duration: 0.2 }}
+                  animate={active ? { y: ["-2%", "102%"], opacity: [0, 1, 1, 0] } : { y: "-2%", opacity: 0 }}
+                  transition={active ? { duration: 1.15, repeat: Infinity, ease: "easeInOut", repeatDelay: 0.1 } : { duration: 0.2 }}
                 >
                   <div
                     className={cn(

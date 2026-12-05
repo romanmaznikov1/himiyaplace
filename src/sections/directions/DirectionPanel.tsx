@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { Appear, DirectionPhoto, EqBars, Ticket, TrackCards, VideoPoster } from "./parts";
 import { THEMES, type Motion, type Theme } from "./themes";
 import { usePanelState } from "./usePanelState";
+import { COVER_SHRINK } from "./useStackGeometry";
 
 type Props = {
   d: Direction;
@@ -33,6 +34,8 @@ const tapeWords = (d: Direction) => [
 ];
 
 const TITLE_SIZE = "whitespace-nowrap text-[25.5vw] md:text-[22vw] lg:text-[19.5vw]";
+/** Мелкость рвани верхнего края; скан-линии электро повторяют тот же контур — значение общее. */
+const TORN_DENSITY = 64;
 
 export function DirectionPanel({ d, index, enter, cover, panelRef }: Props) {
   const t = THEMES[d.id];
@@ -45,7 +48,7 @@ export function DirectionPanel({ d, index, enter, cover, panelRef }: Props) {
   // ветки (хип-хоп): карточки с расписанием заменяют чипы стилей и сетку билетов
   const tracks = d.tracks;
 
-  // накрытая панель: темнеет и чуть «отклеивается»; полностью накрытая — скрыта целиком
+  // накрытая панель: темнеет, чуть уменьшается и «отклеивается»; полностью накрытая — скрыта целиком
   // (data-dir-covered), а пока она ниже экрана или накрыта — её CSS-петли выключены (data-dir-idle)
   const ref = useRef<HTMLElement | null>(null);
   const setRef = useCallback(
@@ -58,6 +61,7 @@ export function DirectionPanel({ d, index, enter, cover, panelRef }: Props) {
   const live = usePanelState(ref, enter, cover);
   const shade = useTransform(cover, [0, 1], [0, 0.78]);
   const peel = useTransform(cover, [0, 1], [0, flip ? 1.2 : -1.2]);
+  const shrink = useTransform(cover, [0, 1], [1, 1 - COVER_SHRINK]);
 
   // въезд панели: заголовок едет по горизонтали, кадр докручивается до своего наклона
   const dir = flip ? -1 : 1;
@@ -74,9 +78,10 @@ export function DirectionPanel({ d, index, enter, cover, panelRef }: Props) {
       id={`dir-${d.id}`}
       aria-label={`${d.number}. ${d.title}`}
       className={cn("relative min-h-svh origin-top will-change-transform", t.surface, t.text)}
-      style={{ rotate: reduce ? 0 : peel }}
+      style={{ rotate: reduce ? 0 : peel, scale: reduce ? 1 : shrink }}
     >
-      <TornEdge side="top" color={t.bg} fiber={t.fiber} seed={t.tornSeed} height={t.tornHeight} density={64} />
+      <TornEdge side="top" color={t.bg} fiber={t.fiber} seed={t.tornSeed} height={t.tornHeight} density={TORN_DENSITY} />
+      {electro && <TornScanlines t={t} id={`dir-scan-${d.id}`} />}
 
       <div className="relative flex min-h-svh flex-col overflow-hidden">
         <Decor d={d} t={t} index={index} numberY={reduce ? undefined : numberY} />
@@ -254,6 +259,28 @@ function PanelLabel({ d, t }: { d: Direction; t: Theme }) {
 }
 
 /** Фон панели: мазок баллончика, полутон, свечение, сканлайны, огромный контурный номер. */
+/**
+ * Скан-линии электро внутри его рваного края: тот же контур поверх, залитый узором «1px линия через 3px».
+ * Узор — в координатах SVG края: viewBox высотой h+1 растянут на h px (1px = (h+1)/h единиц), а верх края
+ * стоит на h−1 px выше панели; фаза подобрана так, что линии продолжают .scanlines панели без сдвига.
+ */
+function TornScanlines({ t, id }: { t: Theme; id: string }) {
+  const h = t.tornHeight;
+  const px = (h + 1) / h;
+  return (
+    <>
+      <svg aria-hidden width="0" height="0" className="absolute">
+        <defs>
+          <pattern id={id} patternUnits="userSpaceOnUse" width="1000" height={3 * px} y={((h - 1) % 3) * px}>
+            <rect width="1000" height={px} fill="#fff" fillOpacity={0.05} />
+          </pattern>
+        </defs>
+      </svg>
+      <TornEdge side="top" color={`url(#${id})`} fiber={false} seed={t.tornSeed} height={h} density={TORN_DENSITY} />
+    </>
+  );
+}
+
 function Decor({ d, t, index, numberY }: { d: Direction; t: Theme; index: number; numberY?: MotionValue<string> }) {
   const electro = t.motion === "glitch";
   return (

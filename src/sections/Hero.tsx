@@ -20,7 +20,7 @@ import { Tape } from "@/components/ui/tape";
 import { useMedia } from "@/hooks/useMedia";
 import { CONTACTS, MEDIA, TRIAL } from "@/lib/content";
 import { onReady } from "@/lib/ready";
-import { rub } from "@/lib/utils";
+import { clamp, rub } from "@/lib/utils";
 
 import { fadeIn, riseIn } from "./hero/parts";
 import { SCHOOL_CAP, SCHOOL_WORDS } from "./hero/school-outline";
@@ -53,6 +53,13 @@ const COVERED_AT = 100 / 145;
  * поэтому в слоган не попадают.
  */
 const CSS = `
+/* iOS Safari 26+: если у нижней кромки экрана под пальцем оказывается прилипший слой, Safari заливает полосу
+   под стеклянной панелью вкладок сплошным цветом — рваный край «Направлений» внизу первого экрана лежал на
+   тёмной полосе. Нижние 64px сцены не рисуем: их всё равно закрывает рваный край интро (высота 64px), а в его
+   выемках тот же bg-ink секции. 24px мало — проверено в симуляторе. */
+@media (hover: none) and (orientation: portrait) {
+  .hx { clip-path: inset(0 0 64px 0); }
+}
 .hx {
   --rt: 68px;
   --hb: max(76px, 7.5svh);
@@ -205,10 +212,13 @@ export default function Hero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const stageScale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 0.88]);
   const stageY = useTransform(scrollYProgress, [0, 1], ["0svh", reduce ? "0svh" : "-4svh"]);
-  const dim = useTransform(scrollYProgress, [0, 1], [0, 0.55]);
-  const headOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  // Прозрачности — функцией, а не диапазонами: диапазоны над useScroll({ target }) motion переносит в нативную
+  // ViewTimeline-анимацию, а в Safari 26 она после прокрутки вниз и обратно застревала на промежуточном кадре —
+  // слоган и кнопка оставались блеклыми на самом верху. Функцию motion не ускоряет: значение считает JS.
+  const dim = useTransform(scrollYProgress, (p) => clamp(p, 0, 1) * 0.55);
+  const headOpacity = useTransform(scrollYProgress, (p) => 1 - clamp(p / 0.5, 0, 1));
   const headY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -70]);
-  const ctaOpacity = useTransform(scrollYProgress, [0, 0.4], [1, 0]);
+  const ctaOpacity = useTransform(scrollYProgress, (p) => 1 - clamp(p / 0.4, 0, 1));
   const tapeX = useTransform(scrollYProgress, [0, 1], ["0vw", reduce ? "0vw" : "-10vw"]);
   const tapeY = useTransform(scrollYProgress, [0, 1], ["0svh", reduce ? "0svh" : "-12svh"]);
 

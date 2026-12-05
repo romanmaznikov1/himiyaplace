@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useRef } from "react";
-import { motion, useInView, useTransform, type MotionValue } from "motion/react";
+import { motion, useInView, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 
 import { MotionBlurTitle } from "@/components/ui/motion-blur-title";
 import { Reveal } from "@/components/ui/reveal";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 import { THEMES } from "./themes";
 import { useCovered, usePanelState } from "./usePanelState";
+import { COVER_SHRINK } from "./useStackGeometry";
 
 /** 4 направления · 5 направлений · 21 направление */
 const directionsLabel = (n: number) => {
@@ -42,6 +43,9 @@ export function Intro({
   onJump: (i: number) => void;
 }) {
   const shade = useTransform(cover, [0, 1], [0, 0.8]);
+  // накрываемое интро чуть уменьшается — как панели направлений, только пока на него наезжает следующая
+  const reduce = useReducedMotion();
+  const shrink = useTransform(cover, [0, 1], [1, 1 - COVER_SHRINK]);
   // полностью накрытое интро не рисуем и гасим его CSS-петли — как у панелей направлений (без перерисовки React)
   const ref = useRef<HTMLDivElement | null>(null);
   const setRef = useCallback(
@@ -54,7 +58,11 @@ export function Intro({
   usePanelState(ref, null, cover);
 
   return (
-    <div ref={setRef} className="relative bg-ink-800">
+    <motion.div
+      ref={setRef}
+      className="relative origin-top bg-ink-800 will-change-transform"
+      style={{ scale: reduce ? 1 : shrink }}
+    >
       <TornEdge side="top" color="var(--color-ink-800)" fiber="var(--color-paper)" height={64} seed={5} density={60} />
 
       <div className="relative overflow-hidden pb-20 pt-16 md:pb-24 md:pt-24">
@@ -192,7 +200,7 @@ export function Intro({
       </div>
 
       <motion.div aria-hidden className="pointer-events-none absolute inset-0 z-30 bg-ink will-change-[opacity]" style={{ opacity: shade }} />
-    </div>
+    </motion.div>
   );
 }
 

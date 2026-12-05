@@ -13,7 +13,7 @@ import "./directions/directions.css";
  */
 const COUNT = DIRECTIONS.length + 1;
 
-/** Масштаб карточки стопки меняется каждый кадр скролла — свой слой, чтобы композитор не перерастрировал панель. */
+/** Свой слой у карточки стопки: панель в ней каждый кадр скролла сдвигается, уменьшается и наклоняется — без перерастра. */
 const ITEM_INNER = "will-change-transform";
 
 /**
@@ -30,7 +30,11 @@ export default function Directions() {
   return (
     <section id="directions" className="relative isolate bg-ink">
       <div ref={g.wrapRef}>
-        <StackingCards totalCards={COUNT} scaleMultiplier={0.035}>
+        {/* Своё уменьшение StackingCards выключено: оно шло от общего прогресса стопки и начиналось задолго
+            до наезда следующей панели (на телефоне панели выше экрана) — низ накрываемой панели отрывался от края
+            экрана, и между зубцами рваного края следующей проглядывал чёрный фон. Панели уменьшаются сами, от cover —
+            только пока их накрывают (COVER_SHRINK). */}
+        <StackingCards totalCards={COUNT} scaleMultiplier={0}>
           <StackingCardItem index={0} topPosition="0px" className={ITEM} innerClassName={ITEM_INNER} style={{ top: g.stickyTop[0] }}>
             <Intro cover={g.cover[0]} panelRef={g.itemRefs[0]} onJump={(i) => g.scrollToItem(i + 1)} />
           </StackingCardItem>

@@ -9,8 +9,8 @@ import { clamp } from "@/lib/utils";
  * поэтому считаем сами по «естественным» позициям в потоке:
  *  - enter[i] 0→1 — панель i въезжает снизу и накрывает предыдущую;
  *  - cover[i] 0→1 — панель i накрывает следующая (для затемнения/наклона);
- *  - stickyTop[i] — отрицательный top для высокой панели: она прилипает, когда её низ дошёл до низа экрана,
- *    поэтому весь контент успевает показаться, прежде чем следующая панель наедет сверху.
+ *  - stickyTop[i] — отрицательный top для высокой панели: она прилипает, когда её низ дошёл до низа экрана
+ *    (на таче — на EDGE_GAP выше), поэтому весь контент успевает показаться, прежде чем следующая панель наедет сверху.
  *
  * Высоту экрана берём не из window.innerHeight, а из скрытого fixed-зонда высотой 100svh: на телефонах
  * innerHeight прыгает на 50–80px, когда прячется адресная строка, и прилипшая панель дёргалась бы посреди скролла.
@@ -24,6 +24,19 @@ function createSvhProbe() {
   document.body.appendChild(el);
   return el;
 }
+
+/**
+ * На телефоне стоя высокая панель прилипает на столько px выше нижней кромки экрана. iOS Safari 26+: если
+ * у нижней кромки под пальцем оказывается прилипший слой, Safari заливает полосу под стеклянной панелью вкладок
+ * сплошным цветом страницы — рваный край следующей панели обрезался чёрной полосой (при раскрытом тулбаре
+ * innerHeight = svh, и низ прилипшей панели приходился ровно на кромку; 24px выше — всё ещё мало, проверено
+ * в симуляторе). Зазора не видно: под низом прилипшей панели в этот момент уже следующая — она идёт следом в потоке.
+ */
+const EDGE_GAP = 64;
+const EDGE_GAP_MEDIA = "(hover: none) and (orientation: portrait)";
+
+/** На сколько уменьшается панель, пока её накрывает следующая (cover 0 → 1). */
+export const COVER_SHRINK = 0.035;
 
 export function useStackGeometry(count: number) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -63,7 +76,8 @@ export function useStackGeometry(count: number) {
         acc += h;
       }
       geo.current = { tops, heights, vh };
-      const next = heights.map((h) => Math.min(0, Math.round(vh - h)));
+      const gap = window.matchMedia(EDGE_GAP_MEDIA).matches ? EDGE_GAP : 0;
+      const next = heights.map((h) => Math.min(0, Math.round(vh - h - gap)));
       setStickyTop((prev) => (prev.length === next.length && prev.every((v, i) => v === next[i]) ? prev : next));
       update();
     };
