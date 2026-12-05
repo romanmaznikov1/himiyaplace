@@ -280,10 +280,10 @@ export const COACHES: Coach[] = [
     videoPoster: "/media/coach-video/liza.jpg",
   },
   // Достижения Изабеллы — временный текст по образцу Лизы и Вероники (придуман, не факты): заменить на настоящие.
-  // Фамилии и интервью пока нет — когда появятся: name, video и videoPoster.
+  // Интервью пока нет — когда появится: video и videoPoster.
   {
     id: "isabella",
-    name: "Изабелла",
+    name: "Изабелла Карбушева",
     firstName: "Изабелла",
     role: "All Styles",
     photo: photo("isabella"),
