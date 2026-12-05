@@ -156,6 +156,12 @@
     outline: 2px solid var(--color-toxic);
     outline-offset: 3px;
   }
+  /* Курсор системный. Над всем, что нажимается, — «рука»: ссылки браузер так и показывает, а у кнопок
+     по умолчанию стрелка; [data-cursor] помечены кликабельные карточки. :where — чтобы cursor-* у элемента
+     перебивал это правило. */
+  :where(button:not(:disabled), [role="button"], summary, [data-cursor]) {
+    cursor: pointer;
+  }
   /* на светлых фонах токсичная обводка не видна */
   .bg-toxic :focus-visible,
   .bg-ice :focus-visible,

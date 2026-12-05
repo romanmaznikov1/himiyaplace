@@ -163,7 +163,6 @@ function PreloaderScreen() {
   return (
     <div
       ref={root}
-      data-native-cursor
       role="status"
       aria-label="Загрузка сайта"
       tabIndex={-1}

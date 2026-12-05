@@ -126,8 +126,6 @@ export function CoachCard({ coach, tile, onOpen }: Props) {
   const founder = lead.startsWith("Основатель");
   const chips = founder ? restRoles : [lead, ...restRoles];
   const surname = coach.name.split(" ").slice(1).join(" ");
-  // без интервью карточка открывает био — «Подробнее», а не «Смотреть»
-  const action = coach.video ? "Смотреть" : "Подробнее";
 
   return (
     <motion.div
@@ -142,7 +140,6 @@ export function CoachCard({ coach, tile, onOpen }: Props) {
       <motion.article
         data-coach={coach.id}
         data-cursor="hover"
-        data-cursor-label={action}
         className="relative"
         animate={on ? "hover" : "rest"}
         variants={{ rest: { rotate: 0, scale: 1 }, hover: { rotate: -tile.rot, scale: 1.03 } }}
@@ -199,7 +196,7 @@ export function CoachCard({ coach, tile, onOpen }: Props) {
 
           {/* ▶ — единственная метка на фото (только если есть интервью). На тач-экранах видна всегда (ховера нет),
               на десктопе с мышью появляется на наведении: там коллаж внахлёст и про видео
-              говорят шапка, курсор «Смотреть» и лента.
+              говорят шапка и лента.
               Размытие подложки — только с мышью: на телефоне это 5 лишних backdrop-слоёв поверх фото,
               плотная заливка читается так же */}
           {coach.video && (

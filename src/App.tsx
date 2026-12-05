@@ -15,7 +15,6 @@ import { MotionConfig } from "motion/react";
 
 import { Grain } from "@/components/ui/grain";
 import { useLenis } from "@/hooks/useLenis";
-import { useMedia } from "@/hooks/useMedia";
 import { hasInitialTarget, useScrollRestore } from "@/hooks/useScrollRestore";
 import { handOffHeroShell } from "@/lib/hero-shell";
 import { markAllMounted, onMountAllRequest } from "@/lib/mount";
@@ -43,7 +42,6 @@ import Preloader from "@/components/layout/Preloader";
  * ?only=kit (витрина общих компонентов) есть только в dev-сборке.
  */
 const Nav = lazy(() => import("@/components/layout/Nav"));
-const Cursor = lazy(() => import("@/components/layout/Cursor"));
 
 type Loader = () => Promise<{ default: ComponentType }>;
 const LOADERS = {
@@ -281,8 +279,6 @@ export default function App() {
   const list = only && only in SECTIONS ? [only] : only ? [] : ORDER;
   const showChrome = only === null || only === "nav";
   const showFooter = only === null || only === "contact" || only === "footer";
-  // курсор — только для мыши: на тач-экранах его чанк даже не запрашиваем (компонент и так рисует null)
-  const finePointer = useMedia("(pointer: fine)");
 
   const [mountAll] = useState(() => only !== null || hasInitialTarget());
   const mountedCount = useStagedMount(list.length, mountAll);
@@ -319,11 +315,6 @@ export default function App() {
           <Slot name="nav" fallback={null}>
             <Nav />
           </Slot>
-          {finePointer && (
-            <Slot name="cursor" fallback={null}>
-              <Cursor />
-            </Slot>
-          )}
         </>
       )}
       <main className="relative">

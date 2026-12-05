@@ -135,7 +135,6 @@ export function Intro({
                       type="button"
                       onClick={() => onJump(i)}
                       data-cursor="hover"
-                      data-cursor-label="Смотреть"
                       aria-label={`${d.title}: перейти к направлению`}
                       className={cn(
                         "group relative block aspect-[3/4] w-full overflow-hidden bg-ink text-left text-paper ring-1 ring-inset ring-line transition-transform duration-200 ease-[var(--ease-snap)] hover:-rotate-2 focus-visible:-rotate-2",

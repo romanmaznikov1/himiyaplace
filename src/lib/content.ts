@@ -428,7 +428,7 @@ export const MEDIA = {
     large: "/media/logo/himiya-1760.webp",
   },
   /** Плоский логотип с подтёками на прозрачном фоне (1551×845): тег «Химия» в тренерах и подпись в футере.
-   *  Из flat_logo.png — `python3 scripts/cut-flat-logo.py`; там же «Х» для курсора. */
+   *  Из flat_logo.png — `python3 scripts/cut-flat-logo.py`; там же «Х» для курсора (сейчас не используется). */
   logoFlat: {
     w240: "/media/logo/flat-logo-240.webp",
     w640: "/media/logo/flat-logo-640.webp",
@@ -436,7 +436,8 @@ export const MEDIA = {
     png: "/media/logo/flat-logo-640.png",
     smallPng: "/media/logo/flat-logo-240.png",
   },
-  /** «Х» из того же логотипа — курсор (83×151 = 3× от 27.5×50 px), обводка и тень вшиты в картинку */
+  /** «Х» из того же логотипа для своего курсора (83×151 = 3× от 27.5×50 px), обводка и тень вшиты в картинку.
+   *  С 2026-12-05 курсор системный и «Х» не используется — оставлена на случай возврата (компонент — в истории git). */
   cursorX: "/media/logo/cursor-x.webp",
   crowd: { poster: "/media/misc/crowd.jpg" },
 } as const;
