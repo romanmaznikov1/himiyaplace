@@ -169,9 +169,11 @@
 
 - `logo/khimiya-loop-dark.{webm,mp4,jpg}` — стекающий логотип, 1920×1080, 6 с, бесшовный, фон #03060D;
   логотип занимает ≈ 62% ширины кадра по центру. `logo/himiya-{900,320}.{webp,png}` — статичный логотип с прозрачностью.
-- `logo/khimiya-loop-dark-720.avif` — та же петля анимированным AVIF (1280×720, 24 к/с, 156 KB) для hero, когда видео
-  не запускается само. Пересобрать: `ffmpeg -i khimiya-loop-dark-720.mp4 -vf "fps=24,format=yuv420p" -c:v libsvtav1
-  -crf 38 -preset 4 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -loop 0 -f avif khimiya-loop-dark-720.avif`.
+- `logo/khimiya-loop-dark-720.avif` — та же петля анимированным AVIF (1280×720, 24 к/с, ≈ 400 KB) для hero, когда видео
+  не запускается само. Ключевой кадр — каждые 8 (`-g 8`): Safari собирает каждый кадр анимации заново от ближайшего
+  ключевого, и с одним ключевым на всю петлю (было 156 KB) капли на iPhone шли рывками, 2–8 кадров в секунду.
+  Пересобрать: `ffmpeg -i khimiya-loop-dark-720.mp4 -vf "fps=24,format=yuv420p" -c:v libsvtav1 -crf 42 -preset 4 -g 8
+  -color_primaries bt709 -color_trc bt709 -colorspace bt709 -loop 0 -f avif khimiya-loop-dark-720.avif`.
 - `logo/flat-logo-{240,640,1280}.{webp,png}` — плоский логотип с подтёками (логотип в шапке телефона, наклейки
   в направлениях и тренерах, подпись в футере),
   `logo/cursor-x.webp` — его буква «Х» для курсора. Всё режется из `flat_logo.png` скриптом

@@ -235,7 +235,8 @@ export default function Coaches() {
               </h3>
               <p className="mt-4 text-[15px] leading-relaxed text-paper/80 md:text-base">
                 Школу основала Милена Горбик — многократная чемпионка России по HipHop. В команде — победители и
-                призёры Fresh Up и Project 818, танцоры команды HIMIYA.{" "}
+                призёры Fresh&nbsp;Up, Project&nbsp;818, M.Stage, Bust&nbsp;a&nbsp;Move и&nbsp;S1&nbsp;Contest, танцоры
+                команды HIMIYA.{" "}
                 <span className="text-mute">И каждый продолжает учиться у топовых хореографов страны.</span>
               </p>
               <a
