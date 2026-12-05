@@ -107,7 +107,8 @@
   </head>
   <body>
     <!-- оболочка hero (см. <style> выше и src/lib/hero-shell.ts): только телефон и только когда прелоадера
-         не будет — те же условия, что shouldShowPreloader / hasInitialTarget / slowNet в прелоадере -->
+         не будет — те же условия, что shouldShowPreloader / hasInitialTarget / slowNet в прелоадере.
+         Если прелоадер будет — заранее грузим его логотип -->
     <script>
       (function () {
         try {
@@ -119,7 +120,13 @@
               Number(sessionStorage.getItem("himiya:scroll:" + location.pathname + location.search)) > 0) return;
           var c = navigator.connection;
           var slow = !!c && (c.saveData === true || /^(slow-2g|2g|3g)$/.test(c.effectiveType || ""));
-          if (!q.has("nopreload") && sessionStorage.getItem("himiya:intro") !== "1" && !slow) return;
+          if (!q.has("nopreload") && sessionStorage.getItem("himiya:intro") !== "1" && !slow) {
+            // прелоадер будет: его логотип (MEDIA.logoFlat.w1280 — и маска, и картинка) грузим сразу, параллельно с JS
+            var l = document.createElement("link");
+            l.rel = "preload"; l.as = "image"; l.type = "image/webp"; l.href = "/media/logo/flat-logo-1280.webp";
+            document.head.appendChild(l);
+            return;
+          }
           if (!matchMedia("(max-width: 767px) and (orientation: portrait)").matches) return;
           document.documentElement.classList.add("hero-shell");
         } catch (e) {}
