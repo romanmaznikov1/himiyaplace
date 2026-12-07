@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { ArrowIcon } from "@/components/ui/sticker-button";
 import { ImageTrail } from "@/components/ui/image-trail";
@@ -11,11 +11,24 @@ import { TornEdge } from "@/components/ui/torn-edge";
 import { VelocityMarquee } from "@/components/ui/velocity-marquee";
 import { COACHES, CONTACTS, MEDIA, TRIAL, type Coach } from "@/lib/content";
 import { onReady } from "@/lib/ready";
-import { rub } from "@/lib/utils";
+import { rub, softGlow } from "@/lib/utils";
 
 import { CoachCard } from "./coaches/CoachCard";
 import { CoachModal } from "./coaches/CoachModal";
 import { TILES } from "./coaches/tiles";
+
+/**
+ * Синее пятно фона. С мышью — круг 60vw под filter: blur(120px). На тач-экранах — тот же круг градиентом:
+ * Safari на iPhone рисует такой blur программно, и каждая полная перерисовка страницы (закрытие карточки
+ * тренера, меню) подвисала примерно на секунду. Профили — посчитанный размытый круг (σ = 120px, радиус 30vw)
+ * для экранов шириной 402 / 820 / 1180px, от центра до края коробки 60vw + 720px.
+ */
+const GLOW_COLOR = "var(--color-cobalt-deep)";
+const GLOW = {
+  "--glow": softGlow(GLOW_COLOR, [9.9, 9, 6.7, 4.1, 2.1, 0.8, 0.3, 0.1, 0]),
+  "--glow-sm": softGlow(GLOW_COLOR, [21.9, 20.7, 16.9, 11.4, 6, 2.4, 0.7, 0.1, 0]),
+  "--glow-lg": softGlow(GLOW_COLOR, [24.7, 24.2, 22.2, 17.5, 10.6, 4.5, 1.2, 0.2, 0]),
+} as CSSProperties;
 
 const isCoachId = (v: unknown): v is Coach["id"] => typeof v === "string" && COACHES.some((c) => c.id === v);
 
@@ -164,7 +177,12 @@ export default function Coaches() {
           street
         </span>
         <div className="halftone halftone-fade absolute -left-[15%] top-[30%] h-[70vw] w-[70vw] text-cobalt/25 [--dot:9px] lg:h-[50vw] lg:w-[50vw]" />
-        <div className="absolute right-0 top-[45%] h-[60vw] w-[60vw] translate-x-1/3 rounded-full bg-cobalt-deep/25 blur-[120px]" />
+        <div className="absolute right-0 top-[45%] h-[60vw] w-[60vw] translate-x-1/3 rounded-full pointer-fine:bg-cobalt-deep/25 pointer-fine:blur-[120px]">
+          <div
+            className="absolute -inset-[360px] bg-(image:--glow) sm:bg-(image:--glow-sm) lg:bg-(image:--glow-lg) pointer-fine:hidden"
+            style={GLOW}
+          />
+        </div>
       </div>
 
       <div className="relative px-5 md:px-10 xl:px-16">
