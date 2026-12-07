@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 
@@ -65,6 +65,13 @@ function useHidePageBehind(active: boolean) {
   }, [active]);
 }
 
+/** Отступ элемента от начала прокрутки листа — по раскладке (offsetTop), без transform: лист в это время ещё въезжает со сдвигом и поворотом. */
+const offsetIn = (node: HTMLElement, root: HTMLElement) => {
+  let y = 0;
+  for (let n: HTMLElement | null = node; n && n !== root; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+  return y;
+};
+
 function Sheet({
   coachId,
   onClose,
@@ -87,6 +94,7 @@ function Sheet({
   currentId.current = coachId;
   const present = useIsPresent();
   const [entered, setEntered] = useState(false);
+  const [more, setMore] = useState(false);
   const short = useMedia(SHORT_LANDSCAPE);
 
   // раньше эффекта с фокусом: при размонтировании страница должна стать видимой до возврата фокуса на карточку
@@ -212,6 +220,32 @@ function Sheet({
           </svg>
         </button>
 
+        {/* «Листай»: на телефоне лист открывается ровно экраном — видео, имя, направление, — и что ниже есть био,
+            запись и другие тренеры, не видно. Наклейка висит, пока начало био за нижним краем и лист не листали
+            (считает Body); тап листает к тексту. Скринридеру и Tab она не нужна — текст и так идёт следом */}
+        <AnimatePresence>
+          {more && (
+            <motion.button
+              key="more"
+              type="button"
+              tabIndex={-1}
+              aria-hidden
+              onClick={() => {
+                const el = scroller.current;
+                el?.scrollBy({ top: el.clientHeight * 0.6, behavior: reduce ? "auto" : "smooth" });
+              }}
+              className="label absolute bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-10 flex flex-col items-center gap-2.5 bg-paper px-2.5 pb-3 pt-3.5 text-ink shadow-[3px_3px_0_0_var(--color-cobalt)] [rotate:2deg] md:right-8"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0, transition: { delay: 0.9, duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
+              exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            >
+              {/* вертикально и узко: у правого края нет ни длинных фамилий, ни плашек направлений */}
+              <span className="[writing-mode:vertical-rl]">Листай</span>
+              <Chevrons count={3} bpm={95} size="0.75rem" className="rotate-90 text-cobalt" />
+            </motion.button>
+          )}
+        </AnimatePresence>
+
         <div ref={scroller} data-lenis-prevent className="relative h-full overflow-y-auto overscroll-contain">
           <AnimatePresence mode="wait" initial={true}>
             <Body
@@ -224,6 +258,8 @@ function Sheet({
               prev={prev}
               next={next}
               onChange={onChange}
+              scroller={scroller}
+              onMore={setMore}
             />
           </AnimatePresence>
         </div>
@@ -241,6 +277,8 @@ function Body({
   prev,
   next,
   onChange,
+  scroller,
+  onMore,
 }: {
   coach: Coach;
   index: number;
@@ -251,8 +289,13 @@ function Body({
   prev: Coach;
   next: Coach;
   onChange: (id: Coach["id"]) => void;
+  scroller: RefObject<HTMLDivElement | null>;
+  /** Для наклейки «Листай» в Sheet: начало био за нижним краем, а лист ещё не листали. */
+  onMore: (v: boolean) => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
+  const textCol = useRef<HTMLDivElement>(null);
+  const bio = useRef<HTMLParagraphElement>(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [first, ...rest] = coach.name.split(" ");
@@ -277,6 +320,28 @@ function Body({
     setFailed(true);
     video.current?.load();
   };
+
+  // видно ли начало био в первом экране; размер колонки меняется, например, когда догружается шрифт имени
+  useEffect(() => {
+    const el = scroller.current;
+    const p = bio.current;
+    if (!el || !p) return;
+    let scrolled = false;
+    const check = () => {
+      if (el.scrollTop > 24) scrolled = true;
+      onMore(!scrolled && offsetIn(p, el) > el.scrollTop + el.clientHeight - 24);
+    };
+    check();
+    el.addEventListener("scroll", check, { passive: true });
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    if (textCol.current) ro.observe(textCol.current);
+    return () => {
+      el.removeEventListener("scroll", check);
+      ro.disconnect();
+      onMore(false);
+    };
+  }, [scroller, onMore]);
 
   const whip = (d: number) =>
     reduce
@@ -403,7 +468,7 @@ function Body({
         </motion.div>
 
         {/* текст */}
-        <div className="relative min-w-0 lg:pr-6">
+        <div ref={textCol} className="relative min-w-0 lg:pr-6">
           <motion.div {...whip(0.18)} className="flex items-center gap-3 text-toxic">
             <span className="label tabular-nums">[{num}]</span>
             <span className="label">Тренер «Химии»</span>
@@ -435,7 +500,7 @@ function Body({
             ))}
           </motion.ul>
 
-          <motion.p {...whip(0.38)} className="mt-7 max-w-xl text-[15px] leading-relaxed text-paper/85 md:text-[17px] lg:mt-6 lg:max-w-[40rem]">
+          <motion.p ref={bio} {...whip(0.38)} className="mt-7 max-w-xl text-[15px] leading-relaxed text-paper/85 md:text-[17px] lg:mt-6 lg:max-w-[40rem]">
             {coach.bio}
           </motion.p>
 
