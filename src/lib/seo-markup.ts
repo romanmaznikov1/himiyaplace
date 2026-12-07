@@ -7,7 +7,7 @@
  * Только факты из content.ts — тот же текст, что видит человек на странице.
  */
 import { ty } from "./typograph";
-import { BLOG, COACHES, CONTACTS, DIRECTIONS, HALLS, NAV, PRICE_NOTES, PRICES, SINGLE_CLASS, TRIAL, WEEK } from "./content";
+import { BLOG, COACHES, CONTACTS, DIRECTIONS, FAQ, HALLS, HALLS_COPY, LOCATION_COPY, NAV, PRICE_NOTES, PRICES, SINGLE_CLASS, TRIAL, WEEK } from "./content";
 
 const esc = (s: string | number) =>
   String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -25,7 +25,7 @@ export function seoMarkup(): string {
 <p><strong>${esc(d.tagline)}</strong> ${esc(d.description)}</p>
 ${
   d.tracks
-    ? `<ul>${d.tracks.map((t) => `<li><strong>${esc(t.name)}</strong> — ${esc(t.text)} Расписание (${esc(CONTACTS.studio)}): ${slots(t.schedule)}.</li>`).join("")}</ul>`
+    ? `<ul>${d.tracks.map((t) => `<li><strong>${esc(t.name)}</strong> (${t.who.map(esc).join(" · ")}) — ${esc(t.text)} Расписание (${esc(CONTACTS.studio)}): ${slots(t.schedule)}.</li>`).join("")}</ul>`
     : `<p>Стили: ${d.styles.map(esc).join(", ")}.</p>
 <p>Расписание (${esc(CONTACTS.studio)}): ${slots(d.schedule)}.</p>`
 }
@@ -42,7 +42,7 @@ ${
 
   const prices = PRICES.map(
     (p) =>
-      `<li>${p.count} ${esc(p.unit)} (${esc(p.rhythm)}) — ${rub(p.total)}, ${rub(p.perClass)} за занятие${p.badge ? `, ${esc(p.badge.toLowerCase())}` : ""}</li>`,
+      `<li>${p.count} ${esc(p.unit)} (${esc(p.rhythm)} · ${esc(p.goal)}) — ${rub(p.total)}, ${rub(p.perClass)} за занятие${p.badge ? `, ${esc(p.badge.toLowerCase())}` : ""}</li>`,
   ).join("");
 
   const halls = HALLS.map(
@@ -81,17 +81,25 @@ ${coaches}
 <p><strong>Пробное занятие — ${rub(TRIAL.price)}.</strong> ${esc(TRIAL.text)}</p>
 <ul>${prices}</ul>
 <p>${esc(PRICE_NOTES.allDirections)} Разовое занятие — ${rub(SINGLE_CLASS)}.</p>
+<p>${esc(PRICE_NOTES.term)}</p>
+</section>
+<section id="faq">
+<h2>${esc(FAQ.title.join(" "))}</h2>
+<p>${esc(FAQ.lead)}</p>
+<dl>${FAQ.items.map((f) => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}${"link" in f ? ` <a href="${esc(f.link.url)}">${esc(f.link.label)}</a>` : ""}</dd>`).join("")}</dl>
 </section>
 <section id="halls">
 <h2>Два зала студии</h2>
+<p>${esc(HALLS_COPY.lead)}</p>
 ${halls}
 </section>
 <section id="location">
 <h2>Где мы: адрес и расписание</h2>
 <address>${esc(CONTACTS.studio)}, ${esc(CONTACTS.address)}, ${esc(CONTACTS.city)}</address>
-<p>${ext(CONTACTS.mapsUrl, "Открыть в Яндекс Картах")}</p>
+<p>${esc(LOCATION_COPY.route)} ${ext(CONTACTS.mapsUrl, "Открыть в Яндекс Картах")}</p>
 <h3>Расписание на неделю</h3>
 <ul>${week}</ul>
+${LOCATION_COPY.groups.map((g) => `<p><strong>${esc(g.term)}</strong> ${esc(g.text)}</p>`).join("\n")}
 </section>
 <section id="contact">
 <h2>Контакты</h2>

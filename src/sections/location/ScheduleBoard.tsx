@@ -3,10 +3,10 @@ import { motion, useReducedMotion, type Variants } from "motion/react";
 
 import { Chevrons } from "@/components/ui/chevrons";
 import { useMedia } from "@/hooks/useMedia";
-import { CONTACTS } from "@/lib/content";
+import { CONTACTS, LOCATION_COPY } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
-import { Barcode, classes, DAYS, todayIndex } from "./bits";
+import { Barcode, classes, DAYS, LEGEND, todayIndex } from "./bits";
 
 /**
  * Недельное расписание в духе клубного лайн-ап постера: 7 колонок, время — токсичным табличным шрифтом.
@@ -267,6 +267,29 @@ export function ScheduleBoard({ className }: { className?: string }) {
           );
         })}
       </motion.ol>
+
+      {/* легенда значков и пояснение про составы: без него они читались как обычные группы */}
+      <div className="mt-2 grid gap-6 lg:mt-8 lg:grid-cols-12 lg:gap-10">
+        <dl className="flex flex-wrap items-center gap-x-5 gap-y-3 lg:col-span-5 lg:content-start" aria-label={LOCATION_COPY.legend}>
+          {LEGEND.map((l) => (
+            <div key={l.symbol} className="flex items-center gap-2">
+              <dt className="grid h-5 min-w-6 place-items-center border border-current px-1 font-sans text-[10px] font-bold leading-none text-mute">
+                {l.symbol}
+              </dt>
+              <dd className="label text-[0.68rem] text-paper">{l.title}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="max-w-2xl space-y-2 text-[14px] leading-relaxed text-mute lg:col-span-7 lg:justify-self-end">
+          {LOCATION_COPY.groups.map((g) => (
+            <p key={g.term}>
+              <span className="font-semibold text-paper">{g.term}</span>
+              {"\u00A0"}
+              {g.text}
+            </p>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

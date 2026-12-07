@@ -167,7 +167,7 @@ export default function Contact() {
               {CONTACTS.replyTime}
             </p>
             <p className="mt-3 text-[15px] leading-relaxed text-ink/80 md:text-base">
-              {TRIAL.text}
+              {TRIAL.brief}
             </p>
           </Reveal>
         </div>

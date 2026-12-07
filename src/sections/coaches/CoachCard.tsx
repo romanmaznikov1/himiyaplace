@@ -5,7 +5,7 @@ import { Duotone } from "@/components/ui/loop-video";
 import { Tape } from "@/components/ui/tape";
 import { tornClipPath } from "@/components/ui/torn-edge";
 import { useMedia } from "@/hooks/useMedia";
-import type { Coach } from "@/lib/content";
+import { COACH_BADGE, type Coach } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 import type { Tile } from "./tiles";
@@ -115,7 +115,7 @@ type Props = {
 
 /**
  * Портрет в коллаже: чистое фото «под обрез», из текста — только имя и стиль внизу.
- * Что карточка открывает интервью, подсказывают шапка секции, маленькая кнопка ▶ и ховер (вспышка + лента).
+ * Что карточка открывает интервью, подсказывают шапка секции, метка «▶ Интервью ↗» в углу и ховер (вспышка + лента).
  */
 export function CoachCard({ coach, tile, onOpen }: Props) {
   const reduce = !!useReducedMotion();
@@ -194,26 +194,26 @@ export function CoachCard({ coach, tile, onOpen }: Props) {
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-linear-to-t from-ink/90 via-ink/45 to-transparent" />
           <div aria-hidden className="halftone halftone-fade pointer-events-none absolute -bottom-[20%] -left-[20%] h-[60%] w-[80%] text-ink/25 [--dot:6px]" />
 
-          {/* ▶ — единственная метка на фото (только если есть интервью). На тач-экранах видна всегда (ховера нет),
-              на десктопе с мышью появляется на наведении: там коллаж внахлёст и про видео
-              говорят шапка и лента.
+          {/* метка «▶ Интервью ↗» (интервью ещё нет — «Интервью скоро») — единственная надпись на фото, видна всегда:
+              карточка выглядит кликабельной и без наведения. Где она в коллаже на десктопе — решает плитка
+              (tile.badge): верх Лизы и Изабеллы подсунут под Милену и Веронику, у них метка ниже. На ховере — токсичная.
               Размытие подложки — только с мышью: на телефоне это 5 лишних backdrop-слоёв поверх фото,
               плотная заливка читается так же */}
-          {coach.video && (
           <span
             aria-hidden
             className={cn(
-              "absolute right-[4.5cqw] top-[4.5cqw] grid size-8 place-items-center rounded-full transition-[background-color,color,opacity,scale] duration-300 ease-[var(--ease-snap)] pointer-fine:backdrop-blur-[3px] @min-[300px]:size-10",
-              on
-                ? "bg-toxic text-ink"
-                : "bg-ink/65 text-paper ring-1 ring-paper/35 pointer-fine:bg-ink/55 lg:pointer-fine:scale-50 lg:pointer-fine:opacity-0",
+              "label absolute right-[4.5cqw] top-[4.5cqw] flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[0.6rem] leading-none transition-[background-color,color] duration-300 ease-[var(--ease-snap)] pointer-fine:backdrop-blur-[3px] @min-[300px]:gap-2 @min-[300px]:px-3 @min-[300px]:py-2 @min-[300px]:text-[0.68rem]",
+              tile.badge,
+              on ? "bg-toxic text-ink" : "bg-ink/65 text-paper ring-1 ring-paper/35 pointer-fine:bg-ink/55",
             )}
           >
-            <span className={cn("grid place-items-center", on && "animate-beat")} style={{ "--bpm": 95, "--beat-scale": 1.18 } as CSSProperties}>
-              <PlayGlyph className="size-3.5 translate-x-[1px] @min-[300px]:size-4" />
-            </span>
+            {coach.video && (
+              <span className={cn("grid place-items-center", on && "animate-beat")} style={{ "--bpm": 95, "--beat-scale": 1.18 } as CSSProperties}>
+                <PlayGlyph className="size-2.5 @min-[300px]:size-3" />
+              </span>
+            )}
+            {coach.video ? COACH_BADGE.video : COACH_BADGE.soon}
           </span>
-          )}
 
           {/* имя + стиль — всё внизу, лицо свободно */}
           <div className="absolute inset-x-0 bottom-0 px-[5cqw] pb-[5cqw]">

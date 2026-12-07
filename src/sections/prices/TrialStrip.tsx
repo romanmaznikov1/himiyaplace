@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 
 import { PhoneIcon, StickerButton, TelegramIcon } from "@/components/ui/sticker-button";
 import { Tape } from "@/components/ui/tape";
-import { CONTACTS, SINGLE_CLASS, TRIAL } from "@/lib/content";
+import { CONTACTS, PRICE_NOTES, SINGLE_CLASS, TRIAL } from "@/lib/content";
 import { rub } from "@/lib/utils";
 import { Stamp } from "./Stamp";
 import { tornPolygon } from "./torn";
@@ -88,13 +88,16 @@ export function TrialStrip() {
         className="absolute -left-[6%] -top-5 z-[3] w-[112%] md:-top-6"
       />
 
-      <p className="mt-20 flex max-w-2xl items-start gap-3 text-sm leading-relaxed text-mute md:mt-24 md:text-[15px]">
+      <div className="mt-20 flex max-w-2xl items-start gap-3 text-sm leading-relaxed text-mute md:mt-24 md:text-[15px]">
         <span aria-hidden className="display mt-[-0.1em] text-2xl leading-none text-toxic">
           *
         </span>
-        {/* одна терминология на всю секцию: «абонемент», не «билет» */}
-        Разовое занятие без абонемента — {rub(SINGLE_CLASS)}. Скидки в абонементах считаются от этой цены.
-      </p>
+        {/* одна терминология на всю секцию: «абонемент», не «билет»; вторая строка — срок действия и заморозка */}
+        <div>
+          <p>Разовое занятие без абонемента — {rub(SINGLE_CLASS)}. Скидки в абонементах считаются от этой цены.</p>
+          <p className="mt-1.5">{PRICE_NOTES.term}</p>
+        </div>
+      </div>
     </div>
   );
 }

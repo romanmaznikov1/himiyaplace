@@ -21,6 +21,8 @@ export type Tile = {
   order: number;
   feature?: boolean;
   className: string;
+  /** Сдвиг метки «Интервью» на десктопе, если верхний правый угол карточки накрыт соседом. */
+  badge?: string;
 };
 
 export const TILES: Record<Coach["id"], Tile> = {
@@ -62,6 +64,8 @@ export const TILES: Record<Coach["id"], Tile> = {
     z: 4,
     order: 1,
     className: "-mt-1 lg:-ml-[1.6%] lg:-mt-[3.4%] lg:w-[34%] lg:self-start",
+    // верх накрыт низом Милены, правый край — Изабеллой
+    badge: "lg:right-[10cqw] lg:top-[12cqw]",
   },
   // поверх Лизы (её правый край — фон), под Вероникой (у Изабеллы сверху — фон над головой)
   isabella: {
@@ -72,5 +76,7 @@ export const TILES: Record<Coach["id"], Tile> = {
     z: 5,
     order: 2,
     className: "-mt-1 lg:-ml-[1.4%] lg:-mt-[2%] lg:w-[33.4%] lg:self-start",
+    // верх накрыт низом Вероники
+    badge: "lg:top-[10cqw]",
   },
 };

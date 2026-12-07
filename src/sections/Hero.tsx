@@ -280,8 +280,15 @@ export default function Hero() {
               className="relative z-[5] shrink-0 pb-[4.5vw] pt-[84px] will-change-[opacity,transform] md:pt-[104px] landscape:hidden [@media(max-height:700px)]:pt-[76px]"
               style={{ opacity: headOpacity, y: headY }}
             >
-              <div className="flex min-h-[1.3rem] flex-col px-6 md:min-h-[1.6rem] md:px-10">
-                {go && <ScrambleText text="Школа танцев" className="label block text-paper md:text-[0.95rem]" duration={650} />}
+              {/* подпись в две строки, вторая подсвечена; высота задана заранее (строки появляются после интро)
+                  и на строку больше прежней — оболочка в index.html (--hdr) учитывает это */}
+              <div className="flex min-h-[2.164rem] flex-col px-6 md:min-h-[2.74rem] md:px-10">
+                {go && (
+                  <>
+                    <ScrambleText text="Школа танцев" className="label block text-paper md:text-[0.95rem]" duration={650} />
+                    <ScrambleText text={CONTACTS.city} className="label block text-toxic md:text-[0.95rem]" duration={750} />
+                  </>
+                )}
               </div>
               <motion.div className="-mx-[8vw] mt-5 md:mt-8" style={{ x: tapeX }}>
                 <motion.div variants={tapeIn} custom={{ x: -120, y: 0, d: 0.32 }}>
@@ -345,8 +352,15 @@ export default function Hero() {
               style={{ opacity: ctaOpacity }}
             >
               <motion.div variants={riseIn} custom={0.42} className="min-w-0">
+                {/* боком — одна строка через « · » (высота подписи заложена в --rb) */}
                 <span aria-hidden className="label mb-2.5 hidden text-paper/85 landscape:block [@media(max-height:500px)]:hidden">
-                  {go && <ScrambleText text="Школа танцев" duration={650} />}
+                  {go && (
+                    <>
+                      <ScrambleText text="Школа танцев" duration={650} />
+                      {" · "}
+                      <ScrambleText text={CONTACTS.city} duration={750} className="text-toxic" />
+                    </>
+                  )}
                 </span>
                 {/* портрет: каждая строка — в одну строку и в запасном шрифте, высота блока не меняется, когда приходит
                     Sofia (CLS). Боком блок не зажат по ширине — там перенос остаётся страховкой от наезда на CTA */}

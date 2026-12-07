@@ -48,7 +48,7 @@ const TRAIL = COACHES.flatMap((c) => (c.photo ? [c.photo.webp560] : []));
 
 /**
  * Тренеры — коллаж портретов как блок ABOUT US из референса: плитки «брошены на стол»,
- * граффити-тег «Химия» поверх мазка баллончика и «уличная философия».
+ * граффити-тег «Химия» поверх мазка баллончика и «философия новой школы».
  * Клик по карточке — модалка с интервью. ?coach=<id> открывает модалку после прелоадера (диплинк, скриншоты).
  */
 export default function Coaches() {
@@ -196,7 +196,7 @@ export default function Coaches() {
 
         {/* коллаж */}
         <div className="relative mt-10 grid grid-cols-2 lg:mt-[-1vw] lg:flex lg:flex-wrap">
-          {/* тег + уличная философия */}
+          {/* тег + философия новой школы */}
           <div className="relative z-[1] col-span-2 mb-12 lg:mb-0 lg:w-[31%] lg:self-center lg:pr-[3.2%]">
             {/* тег — только на компьютере; на телефоне и планшете его нет (lazy-картинка в display:none не грузится) */}
             <Reveal kind="slap" className="relative hidden aspect-[5/2] lg:block lg:w-[112%] lg:-translate-x-[6%]">
@@ -231,13 +231,14 @@ export default function Coaches() {
 
             <Reveal kind="rise" delay={0.1} className="max-w-md lg:mt-10">
               <h3 className="display text-[clamp(44px,11vw,60px)] text-paper lg:text-[clamp(40px,3.6vw,62px)]">
-                Уличная <span className="text-toxic">философия</span>
+                {/* «новой школы» не разрывается: подсвеченная пара слов переносится целиком */}
+                Философия <span className="text-toxic">новой&nbsp;школы</span>
               </h3>
               <p className="mt-4 text-[15px] leading-relaxed text-paper/80 md:text-base">
                 Школу основала Милена Горбик — многократная чемпионка России по HipHop. В команде — победители и
                 призёры Fresh&nbsp;Up, Project&nbsp;818, M.Stage, Bust&nbsp;a&nbsp;Move и&nbsp;S1&nbsp;Contest, танцоры
                 команды HIMIYA.{" "}
-                <span className="text-mute">И каждый продолжает учиться у топовых хореографов страны.</span>
+                <span className="text-mute">Помогаем новичкам раскрепоститься с первого занятия, а опытных прокачиваем для сцены.</span>
               </p>
               <a
                 href={CONTACTS.telegram.url}

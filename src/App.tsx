@@ -37,7 +37,7 @@ import Preloader from "@/components/layout/Preloader";
  * настоящая высота документа). App ждёт, пока смонтируются все, и только тогда восстанавливает
  * позицию скролла / переходит к #якорю; переход к ещё не смонтированной секции — см. lib/mount.ts.
  *
- * Режим предпросмотра: ?only=hero (или directions, coaches, prices, halls, location, contact, nav)
+ * Режим предпросмотра: ?only=hero (или directions, coaches, prices, faq, halls, location, contact, nav)
  * рендерит одну секцию; ?nopreload — без прелоадера. Используется скриптом scripts/shot.mjs.
  * ?only=kit (витрина общих компонентов) есть только в dev-сборке.
  */
@@ -48,6 +48,7 @@ const LOADERS = {
   directions: () => import("@/sections/Directions"),
   coaches: () => import("@/sections/Coaches"),
   prices: () => import("@/sections/Prices"),
+  faq: () => import("@/sections/Faq"),
   halls: () => import("@/sections/Halls"),
   location: () => import("@/sections/Location"),
   contact: () => import("@/sections/Contact"),
@@ -59,6 +60,7 @@ const SECTIONS: Record<string, ComponentType> = {
   directions: lazy(LOADERS.directions),
   coaches: lazy(LOADERS.coaches),
   prices: lazy(LOADERS.prices),
+  faq: lazy(LOADERS.faq),
   halls: lazy(LOADERS.halls),
   location: lazy(LOADERS.location),
   contact: lazy(LOADERS.contact),
@@ -67,13 +69,14 @@ const SECTIONS: Record<string, ComponentType> = {
 if (import.meta.env.DEV) SECTIONS.kit = lazy(() => import("@/sections/_Kit"));
 const Footer = lazy(LOADERS.footer);
 
-const ORDER = ["hero", "directions", "coaches", "prices", "halls", "location", "contact"];
+const ORDER = ["hero", "directions", "coaches", "prices", "faq", "halls", "location", "contact"];
 
 /** Примерная высота каждой секции до загрузки чанка — чтобы документ сразу был «длинным». */
 const FALLBACK: Record<string, string> = {
   directions: "min-h-[520svh]",
   coaches: "min-h-[180svh]",
   prices: "min-h-[200svh]",
+  faq: "min-h-[150svh]",
   halls: "min-h-[170svh]",
   location: "min-h-[180svh]",
   contact: "min-h-[120svh]",

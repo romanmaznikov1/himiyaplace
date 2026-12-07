@@ -335,12 +335,12 @@
    - paint containment обрезал бы рваные края, вылезающие над секцией: overflow-clip-margin
      их возвращает. Где его нет (Safari) — правило не включаем вовсе.
    ------------------------------------------------------------------ */
-:where(#coaches, #prices, #halls, #location, #contact, #root > footer) {
+:where(#coaches, #prices, #faq, #halls, #location, #contact, #root > footer) {
   contain-intrinsic-size: auto 100vw auto 150svh;
 }
 @supports (content-visibility: auto) and (overflow-clip-margin: 1px) {
   @media (hover: none), (max-width: 767px) {
-    html.cv-ready :where(#coaches, #prices, #halls, #location, #contact, #root > footer) {
+    html.cv-ready :where(#coaches, #prices, #faq, #halls, #location, #contact, #root > footer) {
       content-visibility: auto;
       overflow-clip-margin: 160px;
     }

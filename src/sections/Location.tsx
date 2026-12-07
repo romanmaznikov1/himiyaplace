@@ -4,7 +4,7 @@ import { ScrambleText } from "@/components/ui/scramble-text";
 import { SectionLabel } from "@/components/ui/section-label";
 import { PinIcon, StickerButton } from "@/components/ui/sticker-button";
 import { TornEdge } from "@/components/ui/torn-edge";
-import { CONTACTS } from "@/lib/content";
+import { CONTACTS, LOCATION_COPY } from "@/lib/content";
 
 import { AddressPoster } from "./location/AddressPoster";
 import { NorthSticker, STUDIO_COORDS } from "./location/bits";
@@ -87,10 +87,7 @@ export default function Location() {
 
             <Reveal kind="rise" delay={0.05}>
               <p className="label mt-10 text-mute">Как добраться</p>
-              <p className="mt-3 max-w-sm text-[17px] leading-relaxed text-paper/90">
-                Построй маршрут в Яндекс Картах — он доведёт прямо до зала.
-                Потерялся по дороге — напиши нам, подскажем.
-              </p>
+              <p className="mt-3 max-w-sm text-[17px] leading-relaxed text-paper/90">{LOCATION_COPY.route}</p>
             </Reveal>
 
             <Reveal kind="slap" delay={0.1} className="mt-8 w-max">

@@ -96,9 +96,10 @@
 | 2 | `directions` | `src/sections/Directions.tsx` | интро `ink-800`, затем 5 панелей: `toxic`, `cobalt`, `ice`, `ink-900`, `paper` | рваный край `ink-800` с волокном, наезжает на hero |
 | 3 | `coaches` | `src/sections/Coaches.tsx` | `ink` | рваный край `ink` с волокном поверх панели «Электро» |
 | 4 | `prices` | `src/sections/Prices.tsx` | `ink-900` | на усмотрение: рваный край/лента/мазок |
-| 5 | `halls` | `src/sections/Halls.tsx` | `cobalt-deep` | рваный край `cobalt-deep`, волокно `ice` |
-| 6 | `location` | `src/sections/Location.tsx` | `ink` | рваный край `ink` с волокном |
-| 7 | `contact` | `src/sections/Contact.tsx` | `toxic` | рваный край `toxic`, волокно `paper` |
+| 5 | `faq` | `src/sections/Faq.tsx` | `ice` | рваный край `ice`, волокно `cobalt` (в шапке `[?]` — номера остальных секций не сдвигаются) |
+| 6 | `halls` | `src/sections/Halls.tsx` | `cobalt-deep` | рваный край `cobalt-deep`, волокно `ice` |
+| 7 | `location` | `src/sections/Location.tsx` | `ink` | рваный край `ink` с волокном |
+| 8 | `contact` | `src/sections/Contact.tsx` | `toxic` | рваный край `toxic`, волокно `paper` |
 | — | footer | `src/components/layout/Footer.tsx` | `ink` | рваный край `ink` с волокном |
 
 Правила:

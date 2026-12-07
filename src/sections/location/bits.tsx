@@ -42,6 +42,9 @@ export function parseSlot(raw: string): Slot {
 
 export const DAYS = WEEK.map((d) => ({ ...d, slots: d.items.map(parseSlot) }));
 
+/** Легенда значков под расписанием: «Hp — Хип-хоп» … */
+export const LEGEND = DIRECTIONS.map((d) => ({ symbol: d.symbol, title: d.title }));
+
 /** 1 занятие · 3 занятия · 5 занятий */
 export function classes(n: number) {
   const m10 = n % 10;

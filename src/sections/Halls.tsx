@@ -6,12 +6,11 @@ import { Tape } from "@/components/ui/tape";
 import { TornEdge } from "@/components/ui/torn-edge";
 import { VelocityMarquee } from "@/components/ui/velocity-marquee";
 import { useMedia } from "@/hooks/useMedia";
-import { HALLS } from "@/lib/content";
+import { HALLS, HALLS_COPY } from "@/lib/content";
 import { HallCard } from "./halls/HallCard";
 import { HallSplit } from "./halls/HallSplit";
 import { HallsTitle } from "./halls/HallsTitle";
 
-const LEAD = "Большой и светлый — для больших групп и постановок, малый и уютный — для занятий в небольших группах.";
 const FEATURES = Array.from(new Set(HALLS.flatMap((h) => h.features)));
 /** Жёлтая бегущая строка: залы с площадью, потом их фишки. */
 const MARQUEE = `${HALLS.map((h) => `${h.tag} · ${h.area} м²`).join(" ✕ ")} ✕ Зеркала ✕ Свет ✕ `;
@@ -24,6 +23,8 @@ export default function Halls() {
   // Десктопные панели и мобильные карточки монтируем по брейкпоинту, а не прячем CSS-ом:
   // скрытый HallSplit на телефоне — это 180 узлов, два useScroll-параллакса и motion-состояния.
   const desktop = useMedia("(min-width: 1024px)");
+  // панели раскрываются наведением мыши или нажатием (планшет боком) — подсказка говорит, что делать
+  const mouse = useMedia("(hover: hover) and (pointer: fine)");
   return (
     <section id="halls" className="relative isolate overflow-x-clip bg-cobalt-deep pb-20 text-paper md:pb-24">
       <TornEdge side="top" color="var(--color-cobalt-deep)" fiber="var(--color-ice)" height={60} seed={14} />
@@ -47,11 +48,12 @@ export default function Halls() {
 
         <div className="mt-16 grid gap-6 md:mt-[5.5vw] lg:grid-cols-12 lg:items-end lg:gap-10">
           <Reveal className="lg:col-span-6 xl:col-span-5" delay={0.15} amount={0.1}>
-            <p className="max-w-md text-[17px] leading-relaxed text-paper/90 md:text-lg">{LEAD}</p>
+            <p className="max-w-md text-[17px] leading-relaxed text-paper/90 md:text-lg">{HALLS_COPY.lead}</p>
           </Reveal>
+          {/* подсказка — наклейкой, как плашки залов: на синем её видно сразу */}
           {desktop && (
-            <p className="label flex items-center gap-3 text-toxic lg:col-span-6 lg:justify-self-end xl:col-span-7">
-              Наведи на зал
+            <p className="label flex w-fit rotate-[-2deg] items-center gap-3 bg-toxic px-3.5 py-2.5 text-ink shadow-[4px_4px_0_0_var(--color-ink)] lg:col-span-6 lg:justify-self-end xl:col-span-7">
+              {mouse ? HALLS_COPY.hint.hover : HALLS_COPY.hint.tap}
               <Chevrons count={5} bpm={110} size="0.8rem" />
             </p>
           )}

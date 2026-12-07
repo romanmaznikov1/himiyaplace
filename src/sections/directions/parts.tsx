@@ -259,9 +259,20 @@ export function TrackCards({ tracks, theme, label }: { tracks: Track[]; theme: T
             <h4 className="display text-[1.3rem] leading-none md:text-[1.5rem]">{tr.name}</h4>
             <span className="display text-[1.05rem] leading-none tabular-nums md:text-[1.2rem]">{slotsText(tr.schedule)}</span>
           </div>
-          {/* тело — светлее и мягче заголовка. Ветки сейчас только у хип-хопа (тёмный билет); светлым билетам
-              (хилс, электро) понадобится свой цвет текста */}
-          <p className="mt-1.5 text-[13.5px] leading-snug text-paper/80 md:text-[14.5px]">{tr.text}</p>
+          {/* для кого и уровень — меткой; тело — светлее и мягче заголовка. Ветки сейчас только у хип-хопа (тёмный
+              билет); светлым билетам (хилс, электро) понадобится свой цвет текста */}
+          <p className="label mt-2.5 text-[0.66rem] leading-relaxed text-paper md:text-[0.7rem]">
+            {/* переносится только между пунктами: «с нуля и с опытом» не рвётся посередине */}
+            {tr.who.map((w, j) => (
+              <span key={w}>
+                <span className="whitespace-nowrap">
+                  {w}
+                  {j < tr.who.length - 1 && " ·"}
+                </span>{" "}
+              </span>
+            ))}
+          </p>
+          <p className="mt-1 text-[13.5px] leading-snug text-paper/80 md:text-[14.5px]">{tr.text}</p>
         </li>
       ))}
     </ul>

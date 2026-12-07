@@ -202,7 +202,10 @@ export function Ticket({ price, index, className }: Props) {
 
               <p className="label flex items-center gap-2 [grid-area:r]">
                 <Chevrons count={4} bpm={96 + index * 10} size="0.7rem" className={featured ? "text-ink" : "text-toxic"} />
-                {price.rhythm}
+                {/* ритм и зачем он: на узком абонементе цель уходит на вторую строку целиком */}
+                <span>
+                  {price.rhythm} · <span className="whitespace-nowrap">{price.goal}</span>
+                </span>
               </p>
 
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 [grid-area:m]">
